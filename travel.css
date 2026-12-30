@@ -155,7 +155,7 @@
 .feedback { display: block; width: fit-content; margin-top: var(--space-3); padding: 6px 0; color: var(--color-text-on-dark); font: 700 14px/20px var(--font-family); text-underline-offset: 3px; }
 .feedback:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focus-ring); }
 /* 입장 화면의 소리 버튼. 마을의 소리 버튼과 같은 모양 */
-.sound-entry { position: fixed; top: var(--space-8); right: var(--space-8); z-index: 2; }
+.sound-entry { position: fixed; top: var(--space-8); right: var(--space-8); z-index: 2; background: rgba(43, 47, 90, 0.4); }
 /* 세로로 긴 입장 화면에서는 소리, 언어 버튼이 화면을 따라오지 않고 맨 위에 머문다 */
 @media (max-width: 1023px) { .entry { position: static; } .sound-entry { position: absolute; top: var(--space-4); right: var(--space-4); } .entry .lang-button { position: absolute; } }
 /* 언어 버튼: PC에서는 왼쪽 위 제목을 가리지 않게 소리 버튼 옆에 둔다 */

@@ -15,7 +15,7 @@
     entry.prepend(b);
   });
   const css = document.createElement('style');
-  css.textContent = `.lang-button { position: fixed; top: var(--space-8); left: var(--space-8); z-index: 2; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(43, 47, 90, 0.72); color: #FFFFFF; font: var(--text-label); cursor: pointer; }
+  css.textContent = `.lang-button { position: fixed; top: var(--space-8); left: var(--space-8); z-index: 2; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(43, 47, 90, 0.4); color: #FFFFFF; font: var(--text-label); cursor: pointer; }
   @media (max-width: 1023px) { .lang-button { top: var(--space-4); left: var(--space-4); } }`;
   document.head.append(css);
   if (lang === 'ko') return;
