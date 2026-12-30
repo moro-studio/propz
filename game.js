@@ -107,8 +107,8 @@
     candlecake:  { name: '촛불 생크림 케이크', slot: 'mask', high: 2.8, fx: 'slow', text: '촛불 꺼질까 봐 천천히 걸어요', say: '생일 아닌데…' },
     candlechoco: { name: '촛불 초코 케이크', slot: 'mask', high: 2.8, fx: 'slow', text: '촛불 꺼질까 봐 천천히 걸어요', say: '소원 빌어도 돼?' },
     apple:   { name: '한입 먹은 사과', slot: 'mask', high: 1.4, fx: 'pass', text: '이미 먹혀서 한 번은 봐줘요', say: '누가 나 먹었어' },
-    tomato:  { name: '토마토 탈', slot: 'mask', high: 1.3, text: '아무 효과 없지만 양복은 덤이에요', say: '케첩 되기 전에 도망가자' },
-    suit:    { name: '양복', slot: 'body', text: '아무 효과 없지만 출근하는 기분이에요', say: '오늘 좀 멋있죠?' },
+    tomato:  { name: '토마토 탈', slot: 'mask', off: 'out', high: 1.3, text: '아무 효과 없지만 양복은 덤이에요', say: '케첩 되기 전에 도망가자' },
+    suit:    { name: '양복', slot: 'body', off: 'out', text: '아무 효과 없지만 출근하는 기분이에요', say: '오늘 좀 멋있죠?' },
     cherry:  { name: '체리 한 쌍', slot: 'mask', high: 2, text: '짝을 만나면 딱 붙어 다녀요', say: '내 짝은 어디에' },
     popcorn: { name: '팝콘통', slot: 'body', fx: 'auto', text: '걸을 때마다 팝콘이 튀어요. 3D 안경은 덤!', say: '팝콘 먹을 사람?' },
     rice:    { name: '고봉밥', slot: 'head', tall: 1.2, high: 1.9, fx: 'slow', text: '밥 흘릴까 봐 천천히 걸어요', say: '밥은 먹고 다니냐' },
@@ -751,7 +751,7 @@
     const fits = k => { const p = partOf(k); if (swap) return !skip.includes(k) && !((p === 'hold' || p === 'eyes') && a.items.some(o => partOf(o) !== p && bumps(k, o))); return !skip.includes(k) && !worn.includes(p) && (!only || p === only) && !a.items.some(o => clash(k, o) || clash(o, k)) && (p === 'eyes' ? !blind : p === 'hold' ? true : p === 'all' ? !worn.includes('body') && !worn.includes('head') : !worn.includes('all')) && !(BLIND.includes(k) && worn.includes('eyes')); };
     const cherries = actors.filter(o => o.items.includes('cherry'));
     if (cherries.length === 1 && cherries[0] !== a && !a.solo && fits('cherry')) return 'cherry';      // 체리는 꼭 둘이 된다
-    const can = Object.keys(GIFTS).filter(k => fits(k) && !(k === 'cherry' && cherries.length));
+    const can = Object.keys(GIFTS).filter(k => !GIFTS[k].off && fits(k) && !(k === 'cherry' && cherries.length));
     const taken = new Set(actors.flatMap(o => o.items)), fresh = can.filter(k => !taken.has(k)), list = fresh.length ? fresh : can, kinds = [...new Set(list.map(k => GIFTS[k].of ?? k))], one = kinds[random() * kinds.length | 0], same = list.filter(k => (GIFTS[k].of ?? k) === one);       // 색만 다른 것(of)은 한 종류로 쳐서 너무 자주 안 나오게 한다
     return same[random() * same.length | 0];
   }
@@ -1191,7 +1191,7 @@
     readItems(a, want);
   }
   Closet.setup({
-    items: () => me && state !== 'entry' ? me.items : [], can: k => Object.hasOwn(GIFTS, k), bumps, photo: () => V.portrait(me, actors), shotAt: b => $('move').before(b), say: toast,
+    items: () => me && state !== 'entry' ? me.items : [], can: k => Object.hasOwn(GIFTS, k), bumps, photo: () => V.portrait(me, actors), shotAt: b => $('set-open').before(b), say: toast,
     flash() { $('flash').classList.remove('is-on'); void $('flash').offsetWidth; $('flash').classList.add('is-on'); beep(900, 0.05); },
     wear: list => { if (host) dress(me, list); else Net.toHost({ t: 'wear', l: list }); },
     toggled(on) { if (!V || !me) return; if (on) { keys.clear(); me.goal = null; me.dir = V.facing; if (me.dizzyT <= 0) me.face = V.facing; } const low = Closet.sheet.matches; V.closeUp(on, low ? 0 : max(0, 540 - innerWidth / 2), low ? innerHeight * 0.22 : 0); },
@@ -1269,7 +1269,6 @@
   function sendReact(i) { react(me, emojis[i].textContent); const m = { t: 'emo', i: me.id, k: i }; if (host) tellAll(m); else Net.toHost(m); }
   emojis.forEach((b, i) => b.addEventListener('click', () => { sendReact(i); openEmoji(false); b.blur(); }));
   // 이모지 고르기: 채팅의 웃는 얼굴 버튼으로 여닫는다. 고르거나 다른 곳을 누르면 닫힌다
-  $('keys-open').addEventListener('click', () => { const on = $('keys-list').hidden; $('keys-list').hidden = !on; $('keys-open').setAttribute('aria-expanded', on); $('keys-open').blur(); });
   function openEmoji(on) { $('emoji').hidden = !on; $('emoji-open').setAttribute('aria-expanded', on); }
   $('emoji-open').addEventListener('click', () => { openEmoji($('emoji').hidden); $('emoji-open').blur(); });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#emoji, #emoji-open')) openEmoji(false); });
@@ -1282,24 +1281,28 @@
   function toast(s) { toastT = 2.5; show(Touch.words(s)); }
 
   let audio = null;
-  // 소리 버튼은 입장 화면과 마을에 하나씩 있고 늘 같이 바뀐다. 직접 끄면 이 브라우저가 기억한다
-  const SOUND_KEY = 'village-sound', soundButtons = [$('sound'), $('sound-entry')];
+  // 소리 전체는 입장 화면의 버튼으로 켜고 끄고, 마을에서는 설정에서 배경음악, 효과음, 음성채팅 크기를 따로 고른다 (settings.js). 직접 끄면 이 브라우저가 기억한다
+  const SOUND_KEY = 'village-sound', soundButtons = [$('sound-entry')];
   let firstTouch = true; try { if (localStorage.getItem(SOUND_KEY) === 'off') firstTouch = false; } catch { /* 저장소가 막힌 곳 */ }
   function setSound(on) {
     firstTouch = false;
     for (const b of soundButtons) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기'); }
     if (on) { audio ||= new AudioContext(); audio.resume(); }
-    voice.quiet = !on; playMusic();
+    if (on) Mix.wake(); voice.quiet = !on; voice.volume = Mix.gain('voice'); playMusic(); Mix.show();
   }
+  const keepSound = on => { try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch { /* 저장소가 막힌 곳 */ } };
+  Mix.link({
+    on: () => $('sound-entry').getAttribute('aria-pressed') === 'true', mic: () => voice.on, set(on) { setSound(on); keepSound(on); },
+    changed(k) { if (k === 'voice') voice.volume = Mix.gain('voice'); else if (k === 'bgm') { if (music) music(musicWanted(), true); else playMusic(); } }, try() { beep(660, 0.1); },
+  });
   for (const b of soundButtons) b.addEventListener('click', () => {
     const on = b.getAttribute('aria-pressed') !== 'true'; setSound(on); if (on) beep(660, 0.1);
-    try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch { /* 저장소가 막힌 곳 */ }
-    b.blur();
+    keepSound(on); b.blur();
   });
   function beep(hz, sec, after = 0) {
-    if (!audio || $('sound').getAttribute('aria-pressed') !== 'true') return;
+    const size = Mix.gain('sfx'); if (!audio || !size || $('sound-entry').getAttribute('aria-pressed') !== 'true') return;
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + after;
-    o.type = 'triangle'; o.frequency.setValueAtTime(hz, t); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + sec);
+    o.type = 'triangle'; o.frequency.setValueAtTime(hz, t); g.gain.setValueAtTime(0.12 * size, t); g.gain.exponentialRampToValueAtTime(0.001 * size, t + sec);
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + sec);
   }
 
@@ -1307,16 +1310,16 @@
      입장 화면부터 마을까지 이어진다. 처음 켤 때 한 번만 받는다. 다른 탭을 보는 동안에는 조용하다 */
   const MUSIC = { file: 'sounds/Its_Snowtime_MP3.mp3', volume: 0.22, fadeIn: 1.5, fadeOut: 0.3 };
   let music = null, musicLoading = false, duck = false;       // music: 소리 크기 조절기, duck: 누가 말하는 동안 작게
-  const setDuck = on => { if (on !== duck) { duck = on; music?.(musicWanted()); } }, loudness = () => MUSIC.volume * (duck ? MIC.duck : 1);
-  const musicWanted = () => $('sound').getAttribute('aria-pressed') === 'true' && !document.hidden;
+  const setDuck = on => { if (on !== duck) { duck = on; music?.(musicWanted()); } }, loudness = () => MUSIC.volume * Mix.gain('bgm') * (duck ? MIC.duck : 1);
+  const musicWanted = () => $('sound-entry').getAttribute('aria-pressed') === 'true' && !document.hidden;
   async function playMusic() {
-    if (musicWanted() && !music && !musicLoading) {
+    if (musicWanted() && Mix.gain('bgm') && !music && !musicLoading) {
       musicLoading = true;
       try {
         const res = await fetch(MUSIC.file); if (!res.ok) throw new Error(res.status);
         const song = audio.createBufferSource(); song.buffer = await audio.decodeAudioData(await res.arrayBuffer()); song.loop = true;
         const g = audio.createGain(); g.gain.value = 0; song.connect(g).connect(audio.destination); song.start();
-        music = on => g.gain.setTargetAtTime(on ? loudness() : 0, audio.currentTime, (on && !duck ? MUSIC.fadeIn : MUSIC.fadeOut) / 3);
+        music = (on, quick) => g.gain.setTargetAtTime(on ? loudness() : 0, audio.currentTime, quick ? 0.05 : (on && !duck ? MUSIC.fadeIn : MUSIC.fadeOut) / 3);
       } catch {       // 파일을 더블클릭해서 연 경우 (file:) 에는 fetch가 막혀서 audio 태그로 튼다
         const song = new Audio(MUSIC.file); song.loop = true; song.volume = MUSIC.volume;
         music = on => { song.volume = loudness(); if (on) song.play().catch(() => {}); else song.pause(); };
@@ -1328,7 +1331,7 @@
   document.addEventListener('visibilitychange', playMusic);
   // 브라우저는 처음 누르기 전까지 소리를 막는다. 그래서 첫 클릭이나 첫 키에 소리를 켠다 (소리 버튼을 누른 거면 버튼에 맡긴다)
   for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, e => {
-    if (firstTouch && !window.OneStore?.silent && type !== 'pointerdown' && !e.target.closest?.('#sound, #sound-entry')) setSound(true);
+    if (firstTouch && !window.OneStore?.silent && type !== 'pointerdown' && !e.target.closest?.('#sound-entry')) setSound(true);
     else if (audio?.state === 'suspended') { audio.resume(); playMusic(); }
   }, true);
 
@@ -1413,7 +1416,7 @@
   const castOf = () => [me, ...actors.filter(a => a !== me && !a.bot)].map(a => ({ n: a.name, s: HAIR(a)?.shirt, h: HAIR(a)?.hair }));
   function goOther(more = {}) {
     if (leaving) return; leaving = true; mv = null; closeVoice();
-    Travel.go({ room, name: myName, items: me && actors.includes(me) ? outfit() : [], look: me && actors.includes(me) ? me.looked : carried?.look, cast: me && actors.includes(me) ? castOf() : [], sound: $('sound').getAttribute('aria-pressed') === 'true', hop: (carried?.hop ?? 0), chat: past, ...more }, () => Net.leave());
+    Travel.go({ room, name: myName, items: me && actors.includes(me) ? outfit() : [], look: me && actors.includes(me) ? me.looked : carried?.look, cast: me && actors.includes(me) ? castOf() : [], sound: $('sound-entry').getAttribute('aria-pressed') === 'true', hop: (carried?.hop ?? 0), chat: past, ...more }, () => Net.leave());
   }
   function startMove(a) {
     if (!host || mv || leaving || state !== 'free') return;
@@ -1447,7 +1450,7 @@
     for (const k of list.slice(0, 8)) if (canWear(k) && !a.items.includes(k) && !a.items.some(o => bumps(k, o))) give(a, k);
   }
   // 이 마을에 없는 옷은 여기서는 안 보이지만 잊지 않는다. 여기서 옷을 갈아입지 않았으면 나갈 때 가져온 그대로 다시 들고 간다
-  const canWear = k => typeof k === 'string' && k !== 'cherry' && Object.hasOwn(GIFTS, k); let brought = null;
+  const canWear = k => typeof k === 'string' && k !== 'cherry' && Object.hasOwn(GIFTS, k) && GIFTS[k].off !== 'out'; let brought = null;       // off: 'out'은 마을에서 뺀 옷. 뽑기에도 안 나오고, 모임방에서 입고 와도 벗겨진다
   function outfit() { const now = me.items, had = brought?.filter(canWear); return had && had.length < brought.length && had.length === now.length && had.every(k => now.includes(k)) ? [...brought] : [...now]; }
   function arrived() { brought = Array.isArray(carried.items) ? carried.items.filter(k => typeof k === 'string' && k !== 'cherry').slice(0, 8) : null; carried = null; toast(`${$('entry').querySelector('.title').textContent}에 도착했어요!`); }
 
@@ -1694,7 +1697,7 @@
   if (carried) (async () => {
     nick.value = tidy(String(carried.name)).slice(0, 8);
     if (listed) { const r = rows.find(r => r.name === carried.room); if (r) { r.radio.checked = true; picked = true; } }
-    if (carried.sound) $('sound').click();
+    if (carried.sound) $('sound-entry').click();
     if (!await window.villageReady) { Travel.done(); return; }
     updateForm(); $('entry-form').requestSubmit(enter.disabled ? null : enter);
   })();

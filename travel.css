@@ -53,12 +53,31 @@
 .moving .button { min-width: 0; height: 44px; padding: 0 var(--space-4); pointer-events: auto; }
 /* 마을 바꾸기: 소리 버튼 왼쪽 */
 .corner { align-items: center; }
-.corner .button { white-space: nowrap; box-shadow: var(--shadow-float); }
-[data-screen="s02"] .corner .button { pointer-events: auto; }
-.corner .button:focus-visible { box-shadow: var(--focus-ring); }
-.corner .button[hidden] { display: none; }
-.corner .button:disabled { cursor: not-allowed; font-variant-numeric: tabular-nums; }
-@media (max-width: 767px) { .corner .button { position: absolute; top: 120px; right: 0; } }
+/* 설정: 마을 테마, 소리 크기, 단축키를 모아 둔 창. 오른쪽 위 설정 단추 아래에 열린다 */
+.set { position: absolute; top: 92px; right: var(--space-8); z-index: 5; display: grid; gap: var(--space-3); width: 296px; max-width: calc(100% - 32px); max-height: calc(100% - 124px); padding: var(--space-4) 20px 20px; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-lg); background: rgba(43, 47, 90, 0.92); color: #FFFFFF; font: 400 15px/22px var(--font-family); box-shadow: var(--shadow-panel); pointer-events: auto; }
+.set[hidden], .set__row--theme:has(#move[hidden]) { display: none; }
+.set:focus { outline: none; }
+.set__title { margin: 0; font: 800 18px/26px var(--font-family); }
+.set__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
+.set #move { flex: none; background: var(--color-panel-raised); white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.set #move:disabled { cursor: not-allowed; opacity: 0.6; font-variant-numeric: tabular-nums; }
+/* 소리 크기 막대 셋. --v는 settings.js가 넣는 지금 크기 */
+.set__mix { display: grid; gap: var(--space-1); }
+.set__bar { display: grid; grid-template-columns: 72px 1fr 28px; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.set__bar output { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; opacity: 0.85; }
+.set__bar input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: none; }
+.set__bar input::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--color-primary) var(--v, 100%), rgba(255, 255, 255, 0.28) var(--v, 100%)); }
+.set__bar input::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--color-primary) var(--v, 100%), rgba(255, 255, 255, 0.28) var(--v, 100%)); }
+.set__bar input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(20, 22, 60, 0.45); }
+.set__bar input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(20, 22, 60, 0.45); }
+.set__bar input:focus-visible { outline: none; border-radius: var(--radius-pill); box-shadow: var(--focus-ring); }
+.set #move:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.set__keys { padding-top: var(--space-3); border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.set__keys h3 { margin: 0 0 var(--space-2); font: 700 15px/22px var(--font-family); }
+.set .keys__list { width: auto; padding: 0; font-size: 14px; line-height: 20px; }
+.is-touch .set__keys { display: none; }      /* 손으로 쓰는 기기에는 키보드가 없다 */
+#set-open[aria-expanded="true"] { background: #FFFFFF; color: #2B2F5A; } #set-open[aria-expanded="true"] .icon { filter: none; }
+@media (max-width: 1023px) { .set { top: 72px; right: var(--space-4); max-height: calc(100% - 88px); } }
 @media (max-width: 767px) { .moving { top: 136px; padding-left: 14px; font: var(--text-label); white-space: normal; } }
 /* 다들 모임방에 모여있어요: 채팅창 위 가운데. 채팅 글이 늘면 그 위로 올라간다 */
 .moving.moving--meet { top: auto; bottom: calc(100% + var(--space-3)); z-index: 1; width: max-content; max-width: 100%; }
@@ -70,16 +89,29 @@
 @media (max-height: 500px) { .is-touch .moving.moving--meet { left: 50%; bottom: var(--space-3); transform: translateX(-50%); } }
 .chat:has(#emoji:not([hidden])) .moving--meet { visibility: hidden; }
 
-/* 마을 화면의 버튼 넷(모임방으로, 게임 고르기, 뽑기, 마을 바꾸기)은 색이 모두 같다. 글자는 흰색 100%, 배경은 50%. 올리면 진핑크, 누르면 더 진한 핑크 */
-:is(#meet, #again, #swap, #move) { --fill: 61, 66, 117; min-width: 0; height: 44px; padding: 0 var(--space-4); border: 0; background: rgba(var(--fill), 0.5); color: #FFFFFF; font-weight: 400; opacity: 1; transition: background var(--motion-fast), color var(--motion-fast); }
+/* 마을 화면의 버튼 셋(게임 고르기, 뽑기, 마을 바꾸기)은 색이 모두 같다. 글자는 흰색 100%, 배경은 50%. 올리면 진핑크, 누르면 더 진한 핑크 */
+:is(#again, #swap, #move) { --fill: 61, 66, 117; min-width: 0; height: 44px; padding: 0 var(--space-4); border: 0; background: rgba(var(--fill), 0.5); color: #FFFFFF; font-weight: 400; opacity: 1; transition: background var(--motion-fast), color var(--motion-fast); }
 /* 게임 고르기와 뽑기는 동그란 아이콘 단추. 옆의 글자 단추와 오른쪽 끝을 맞춘다 */
 .actions { justify-items: end; } .actions :is(#again, #swap) { position: relative; display: grid; place-items: center; width: var(--icon-button-size); height: var(--icon-button-size); padding: 0; border-radius: 50%; }
 .swap__left { position: absolute; right: -4px; bottom: -4px; padding: 0 6px; border-radius: 99px; background: #FFFFFF; color: #2B2F5A; font-size: 12px; line-height: 18px; font-weight: 700; } .swap__left:empty { display: none; }
+/* PC에서는 두 아이콘 단추를 크게 */
+@media (min-width: 768px) { body:not(.is-touch) .actions :is(#again, #swap) { width: 64px; height: 64px; } body:not(.is-touch) .actions :is(#again, #swap) .icon { width: 34px; height: 34px; } }
 #move { height: 40px; padding: 0 var(--space-2); font-size: 14px; line-height: 20px; }
-@media (hover: hover) { :is(#meet, #again, #swap, #move):hover:not(:disabled) { background: var(--color-primary); } }
-:is(#meet, #again, #swap, #move):active:not(:disabled) { background: var(--color-primary-hover); transform: none; }
-#actions:has(#again[hidden]) #meet { display: none; }      /* 놀이 준비 중에는 게임 고르기와 함께 숨는다 */
-#actions:has(#again:disabled) #meet { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) { :is(#again, #swap, #move):hover:not(:disabled) { background: var(--color-primary); } }
+:is(#again, #swap, #move):active:not(:disabled) { background: var(--color-primary-hover); transform: none; }
+/* 게임 고르기와 뽑기는 처음 온 사람 눈에 띄게 늘 진핑크 */
+.actions :is(#again, #swap) { background: rgba(214, 51, 108, 0.6); }      /* --color-primary의 60%. 그림은 흰색 그대로 */
+@media (hover: hover) { .actions :is(#again, #swap):hover:not(:disabled) { background: var(--color-primary-hover); } }
+.actions :is(#again, #swap):active:not(:disabled) { background: var(--color-primary-pressed); }
+/* 모임방: 왼쪽 위 채널과 인원 표시 바로 옆. 다른 곳으로 가는 단추라 흰색으로 구분한다. 폰에서는 자리가 좁아서 아랫줄 옷장 옆에 둔다 */
+#meet { position: absolute; left: calc(100% + var(--space-2)); top: 0; display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 var(--space-4) 0 14px; border: 0; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.8); color: #2B2F5A; font: 700 15px/20px var(--font-family); text-shadow: none; white-space: nowrap; box-shadow: var(--shadow-float); cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast); }
+#meet svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .hud:has(#again:not(:disabled)) #meet:hover { background: var(--color-primary); color: #FFFFFF; } }
+.hud:has(#again:not(:disabled)) #meet:active { background: var(--color-primary-hover); color: #FFFFFF; }
+#meet:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.hud:has(#actions[hidden]) #meet, .hud:has(#again[hidden]) #meet { display: none; }      /* 놀이 중에는 게임 고르기와 함께 숨는다 */
+@media (max-width: 767px) { #meet { left: 56px; top: calc(100% + var(--space-2)); height: 48px; } .hud:has(#actions:not([hidden])):has(#again:not([hidden])) .toast { top: 132px; } }
+.hud:has(#again:disabled) #meet { opacity: 0.5; cursor: not-allowed; }
 
 /* 게임 고르기: 이벤트 표시 */
 .game { position: relative; }
@@ -136,7 +168,7 @@
 /* 폰: 게임 고르기, 뽑기, 구경하기를 보내기 버튼 바로 위에 작게 한 줄로. 채팅 기록은 그 위로 비켜 준다 */
 @media (max-width: 767px) {
   .actions { top: auto; right: 24px; bottom: 72px; grid-auto-flow: column; gap: var(--space-2); transform: none; }
-  .actions :is(#meet, #again, #swap, #bench) { min-width: 0; height: 36px; padding: 0 var(--space-3); font-size: 14px; line-height: 20px; }
+  .actions :is(#again, #swap, #bench) { min-width: 0; height: 36px; padding: 0 var(--space-3); font-size: 14px; line-height: 20px; }
   .actions :is(#again, #swap) { width: 36px; padding: 0; }
   body:not(.is-touch) .hud:has(#actions:not([hidden]), #bench:not([hidden])) .chat__form { margin-top: 44px; }
   .chat:has(#emoji:not([hidden])) .toss { visibility: hidden; }
@@ -275,7 +307,7 @@ body:not(.is-touch) .emoji { bottom: calc(100% + var(--space-2)); }
 .toss .toss__ball { padding: 3px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }
 
 /* 원스토어 앱: 시계와 하단 바에 가리지 않게 띄우고, 테스트 서버 문은 감춘다 */
-.is-onestore :is(.topbar, .corner, .sound-entry, .banner, .score, .role, .hud .toast) { margin-top: var(--store-top, 0px); }
+.is-onestore :is(.topbar, .corner, .set, .sound-entry, .banner, .score, .role, .hud .toast) { margin-top: var(--store-top, 0px); }
 .is-onestore .is-touch :is(.toss, .talk, .actions, .chat__content, #mic) { margin-bottom: var(--store-bottom, 0px); }
 .is-onestore .test-door, .is-onestore.is-nomic #mic { display: none; }
 
@@ -298,9 +330,3 @@ body:not(.is-touch) .emoji { bottom: calc(100% + var(--space-2)); }
 .pick__help b { color: var(--color-accent); font-weight: 700; }
 .on-touch, .is-touch .on-keys { display: none; } .is-touch .on-touch { display: inline; }
 
-/* 모임방에서 놀러 왔을 때: 입장 화면에서 돌아가는 단추. 마을 안에서는 게임 고르기 위의 단추(#meet)를 쓴다 */
-.to-meeting { position: fixed; left: 32px; top: 88px; z-index: 30; min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #FFFFFF; color: #2B2F5A; font: 700 16px/24px var(--font-family); box-shadow: 0 4px 16px rgba(20, 22, 60, 0.35); cursor: pointer; }
-body[data-screen="s01"] .to-meeting { left: 50%; top: 16px; transform: translateX(-50%); }      /* 입장 화면: 제목과 언어 단추를 피해 위 가운데 */
-body[data-screen="s02"] .to-meeting { display: none; }
-.to-meeting:hover { background: #FFC65C; }
-.to-meeting:focus-visible { outline: 3px solid #C42B60; outline-offset: 2px; }

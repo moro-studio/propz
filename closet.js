@@ -11,10 +11,11 @@ window.Closet = (() => {
     ['all', '', 'snowman:눈사람 옷|skeleton:해골 옷|sheep:양 옷'],
     ['all', 'n', 'tiger:호랑이 옷|magpie:까치 옷|bear:곰 옷|rabbit:왕토끼 인형 옷|jar:김장독 옷|duvet:두꺼운 솜이불|crawl:기는 애기|toddle:걸음마 애기|eunuch:내시 옷|lady:당의와 가체'],
     ['all', 'c', 'fairy:꽃잎 요정 옷|tree:트리 옷|ginger:진저쿠키 옷|alien:외계인|ghost:유령'],
-    ['head', '', 'bungeo:붕어빵 탈|apple:한입 먹은 사과|tomato:토마토 탈|mug:코코아 컵|cat:머리 위 고양이|bin:쓰레기통 모자|fedora:중절모|perm:뽀글 파마|toilet:변기|bald:가운데만 빈 머리|ribbon:왕리본|nest:새 둥지|plant:화분|rice:고봉밥|egg:계란후라이|pom1:파란 지그재그 방울모자|pom2:노란 눈송이 방울모자|pom3:분홍 줄무늬 방울모자|pom4:주황 단풍 방울모자|pom5:빨간 땡땡이 방울모자|pom6:초록 체크 방울모자|pom7:노을 줄무늬 방울모자|pom8:민트 땡땡이 방울모자|pom9:청록 지그재그 방울모자|pom10:분홍 뜨개 방울모자|pom11:하늘 줄무늬 방울모자|pom12:회색 줄무늬 방울모자|pom13:초록 땡땡이 방울모자|pom14:파란 체크 방울모자|pom15:바다 줄무늬 방울모자|pom16:보라 땡땡이 방울모자'],
+    ['head', '', 'bungeo:붕어빵 탈|apple:한입 먹은 사과|mug:코코아 컵|cat:머리 위 고양이|bin:쓰레기통 모자|fedora:중절모|perm:뽀글 파마|toilet:변기|bald:가운데만 빈 머리|ribbon:왕리본|nest:새 둥지|plant:화분|rice:고봉밥|egg:계란후라이|pom1:파란 지그재그 방울모자|pom2:노란 눈송이 방울모자|pom3:분홍 줄무늬 방울모자|pom4:주황 단풍 방울모자|pom5:빨간 땡땡이 방울모자|pom6:초록 체크 방울모자|pom7:노을 줄무늬 방울모자|pom8:민트 땡땡이 방울모자|pom9:청록 지그재그 방울모자|pom10:분홍 뜨개 방울모자|pom11:하늘 줄무늬 방울모자|pom12:회색 줄무늬 방울모자|pom13:초록 땡땡이 방울모자|pom14:파란 체크 방울모자|pom15:바다 줄무늬 방울모자|pom16:보라 땡땡이 방울모자'],
     ['head', 'n', 'gat:갓|tteokguk:떡국 한 그릇|okchun:저승캔디|gimbap:김밥 한 조각|cabbage:생배추 탈|sirutteok:시루떡|yakgwaTop:약과 하나|persimmon:단감|persimmonMask:단감 탈|chestnutMask:알밤 탈|acornMask:도토리 탈|jjinppang:찐빵 탈|earmuffs:분홍 귀마개|galbi:갈비찜|fish:생선구이|tangerines:귤 바구니|books:책더미|samgyetang:삼계탕'],
     ['head', 'c', 'carrot:당근 코|rudolph:루돌프 뿔과 빨간 코|wreath:크리스마스 리스|santahat:산타 모자|berrycake:딸기 생크림 케이크|berrychoco:딸기 초코 케이크|candlecake:촛불 생크림 케이크|candlechoco:촛불 초코 케이크|udon:컵우동'],
-    ['body', '', 'longBlack:롱패딩|pajamaPink:분홍 체크 파자마|pajamaYellow:노란 체크 파자마|vest:할매 조끼|dress:공주 옷|popcorn:팝콘통|suit:양복|blanket:체크무늬 담요'],
+    ['body', '', 'longBlack:롱패딩|pajamaPink:분홍 체크 파자마|pajamaYellow:노란 체크 파자마|vest:할매 조끼|dress:공주 옷|popcorn:팝콘통|blanket:체크무늬 담요'],
+    // 뺀 옷: tomato:토마토 탈(머리), suit:양복(옷). 다시 쓰려면 위 두 부위에 더하고, 두 마을 game.js의 off: 'out'을 지우고, meeting.js의 WEAR 주석을 푼다
     ['body', 'n', 'hanbokM:파란 누빔 한복|hanbokF:하얀 누빔 한복|yakgwa:약과 몸통|shortPad:크림색 숏패딩|shortBlue:파란 숏패딩|shortOrange:주황 숏패딩|tracksuit:파란 츄리닝|cleaner:앞치마와 고무장갑'],
     ['body', 'c', 'box:선물상자 몸통|lights:칭칭 감긴 전구|santa:산타 옷|elf:초록 요정 옷|socks:왕양말|angel:천사 옷'],
     ['eyes', '', 'swirl:뱅글뱅글 안경|glasses:3D 안경|shades:외계인 안경'],

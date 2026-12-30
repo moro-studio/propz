@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="style.css?v=32">
-  <link rel="stylesheet" href="../travel.css?v=76">
-  <link rel="stylesheet" href="../touch.css?v=7">
+  <link rel="stylesheet" href="../travel.css?v=81">
+  <link rel="stylesheet" href="../touch.css?v=9">
   <link rel="stylesheet" href="../closet.css?v=3">
   <!-- Three.js 버전 고정 (r170) -->
   <script type="importmap">
@@ -22,13 +22,13 @@
   } }
   </script>
   <!-- 영어로 보기 -->
-  <script src="../lang.js?v=20"></script>
+  <script src="../lang.js?v=22"></script>
   <!-- 원스토어 앱에서 열었을 때만 켜진다 -->
   <script src="../onestore.js?v=3"></script>
 </head>
 <body data-screen="s01">
   <!-- 여는 날과 마을 이동 화면. 도착했을 때 바로 보여야 해서 맨 앞에 둔다 -->
-  <script src="../travel.js?v=41"></script>
+  <script src="../travel.js?v=44"></script>
   <main class="s01" id="app">
     <div class="stage" id="stage" role="img" aria-label="뚜껑이 열린 커다란 선물 상자 안에 눈 덮인 한옥 마을이 들어 있다. 한복과 거지 옷을 입은 캐릭터들이 마당에서 놀고 있다.">
       <p class="stage__status" id="status">마을을 포장 푸는 중…</p>
@@ -74,14 +74,40 @@
       </div>
 
       <div class="corner">
-        <button class="button button--secondary" id="move" type="button" hidden></button>
-        <button class="icon-button" id="sound" type="button" aria-pressed="false" aria-label="소리 켜기">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="when-on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="when-off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg>
-        </button>
+        <button class="icon-button" id="set-open" type="button" aria-label="설정" title="설정" aria-expanded="false" aria-controls="set"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18.500 7H20M4 17h1.500M11 17h9"/><circle cx="15.750" cy="7" r="2.500"/><circle cx="8.250" cy="17" r="2.500"/></svg></button>
         <button class="icon-button" id="exit" type="button" aria-label="나가기">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6a1.500 1.500 0 0 0-1.500 1.500v13A1.500 1.500 0 0 0 6 20h8M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/></svg>
         </button>
       </div>
+
+      <!-- 설정: 마을 테마, 소리 크기, 단축키. 여닫는 일은 settings.js -->
+      <section class="set" id="set" aria-label="설정" tabindex="-1" hidden>
+        <h2 class="set__title">설정</h2>
+        <div class="set__row set__row--theme"><span>마을 테마</span><button class="button button--secondary" id="move" type="button" hidden></button></div>
+        <div class="set__mix" role="group" aria-label="소리 크기">
+          <label class="set__bar"><span>배경음악</span><input type="range" min="0" max="100" step="1" value="100" data-mix="bgm"><output>100</output></label>
+          <label class="set__bar"><span>효과음</span><input type="range" min="0" max="100" step="1" value="100" data-mix="sfx"><output>100</output></label>
+          <label class="set__bar"><span>음성채팅</span><input type="range" min="0" max="100" step="1" value="100" data-mix="voice"><output>100</output></label>
+        </div>
+        <div class="set__keys">
+          <h3>단축키</h3>
+          <dl class="keys__list">
+          <div><dt>이동</dt><dd><kbd>W A S D</kbd></dd></div>
+          <div><dt>달리기</dt><dd><kbd>Shift</kbd> + <kbd>이동</kbd></dd></div>
+          <div><dt>둘러보기</dt><dd><kbd>드래그</kbd> <kbd>Q E</kbd></dd></div>
+          <div><dt>확대</dt><dd><kbd>휠</kbd></dd></div>
+          <div><dt>큰절</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt>던지기</dt><dd><kbd>F</kbd></dd></div>
+          <div><dt>눈싸움 던지기</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt>얼음 (얼음땡)</dt><dd><kbd>F</kbd></dd></div>
+          <div><dt>썰매 밀기, 공 차기</dt><dd><kbd>Space</kbd></dd></div>
+          <div data-spring hidden><dt>점프 (집으로)</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt>말하기</dt><dd><kbd>Enter</kbd></dd></div>
+          <div><dt>마이크</dt><dd><kbd>M</kbd></dd></div>
+          <div><dt>이모지</dt><dd><kbd>1 ~ 4</kbd></dd></div>
+          </dl>
+        </div>
+      </section>
 
       <!-- 마이크를 켠 친구들. 누르면 그 사람 말을 안 듣는다 -->
       <div class="voices" id="voices" role="group" aria-label="마이크를 켠 친구"></div>
@@ -107,29 +133,6 @@
           <button class="button button--secondary" id="more" type="button">마을로 돌아가기</button>
         </div>
       </section>
-
-      <!-- 단축키: 왼쪽 벽에 접혀 있다가 누르면 펼쳐진다 -->
-      <aside class="keys" id="keys" aria-label="단축키">
-        <button class="keys__tab" id="keys-open" type="button" aria-expanded="false" aria-controls="keys-list">
-          <span>단축키</span>
-          <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 5.500 6.500 6.500-6.500 6.500"/></svg>
-        </button>
-        <dl class="keys__list" id="keys-list" hidden>
-          <div><dt>이동</dt><dd><kbd>W A S D</kbd></dd></div>
-          <div><dt>달리기</dt><dd><kbd>Shift</kbd> + <kbd>이동</kbd></dd></div>
-          <div><dt>둘러보기</dt><dd><kbd>드래그</kbd> <kbd>Q E</kbd></dd></div>
-          <div><dt>확대</dt><dd><kbd>휠</kbd></dd></div>
-          <div><dt>큰절</dt><dd><kbd>Space</kbd></dd></div>
-          <div><dt>던지기</dt><dd><kbd>F</kbd></dd></div>
-          <div><dt>눈싸움 던지기</dt><dd><kbd>Space</kbd></dd></div>
-          <div><dt>얼음 (얼음땡)</dt><dd><kbd>F</kbd></dd></div>
-          <div><dt>썰매 밀기, 공 차기</dt><dd><kbd>Space</kbd></dd></div>
-          <div data-spring hidden><dt>점프 (집으로)</dt><dd><kbd>Space</kbd></dd></div>
-          <div><dt>말하기</dt><dd><kbd>Enter</kbd></dd></div>
-          <div><dt>마이크</dt><dd><kbd>M</kbd></dd></div>
-          <div><dt>이모지</dt><dd><kbd>1 ~ 4</kbd></dd></div>
-        </dl>
-      </aside>
 
       <section class="chat" aria-label="채팅">
         <button class="icon-button" id="mic" type="button" aria-pressed="false" aria-label="마이크 켜기" title="마이크 (M)">
@@ -243,10 +246,11 @@
   <script src="home.js?v=2"></script>
   <script src="scene.js?v=45"></script>
   <script src="../touch.js?v=3"></script>
+  <script src="../settings.js?v=2"></script>
   <script src="../net.js?v=30"></script>
-  <script src="../voice.js?v=1"></script>
+  <script src="../voice.js?v=2"></script>
   <script src="../office.js?v=2"></script>
-  <script src="../closet.js?v=4"></script>
-  <script src="game.js?v=100"></script>
+  <script src="../closet.js?v=6"></script>
+  <script src="game.js?v=103"></script>
 </body>
 </html>

@@ -147,9 +147,8 @@ window.Travel = (() => {
       location.href = room + (location.protocol === 'file:' ? 'index.html' : '') + spotOf() + (location.protocol === 'file:' && w ? '#wear=' + encodeURIComponent(JSON.stringify(w)) : '');
     };
     leave = off;
-    const add = cls => { const b = el('button', cls, '모임방으로'); b.type = 'button'; b.addEventListener('click', off); return b; };
-    if (again) { const b = add('button button--secondary'); b.id = 'meet'; again.before(b); }
-    if (visiting) document.body.append(add('to-meeting'));
+    // 왼쪽 위 인원 표시 옆의 '→ 모임방' 단추
+    if (again) { const b = el('button'); b.id = 'meet'; b.type = 'button'; b.title = '모임방으로'; b.setAttribute('aria-label', '모임방으로'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'; b.append(el('span', '', '모임방')); b.addEventListener('click', off); document.querySelector('.topbar').append(b); }
   });
   /* ---------- 4. 테스트 서버 문. 두 마을의 입장 화면 맨 아래 ---------- */
   document.addEventListener('DOMContentLoaded', () => {
@@ -165,7 +164,7 @@ window.Travel = (() => {
       if (!name) { warn('닉네임부터 써주세요'); nick.focus(); return; }
       if (going) return; enter.disabled = true; const live = location.protocol === 'file:' || await fetch(path('newyear'), { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false); enter.disabled = false;
       if (!live) { warn('새해 마을 파일이 아직 안 올라왔어요. 조금 뒤에 다시 눌러주세요'); return; }
-      if (going) return; going = true; enter.disabled = true; const url = path('newyear'), text = JSON.stringify({ to: 'newyear', at: Date.now(), room: '', name, items: [], cast: [{ n: name }], sound: document.getElementById('sound')?.getAttribute('aria-pressed') === 'true', hop: 0 });
+      if (going) return; going = true; enter.disabled = true; const url = path('newyear'), text = JSON.stringify({ to: 'newyear', at: Date.now(), room: '', name, items: [], cast: [{ n: name }], sound: document.getElementById('sound-entry')?.getAttribute('aria-pressed') === 'true', hop: 0 });
       url.search = ''; url.searchParams.set('room', (local ? 'local' : '') + code); url.searchParams.set('name', TEST.name);       // 내 컴퓨터에서 열면 진짜 테스트 서버와 섞이지 않는다
       try { sessionStorage.setItem(KEY, text); } catch { /* 저장소가 막힌 곳 */ } if (location.protocol === 'file:') url.hash = 'go=' + encodeURIComponent(text);
       location.href = url.href;

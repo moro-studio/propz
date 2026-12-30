@@ -8,7 +8,7 @@ window.Voice = opt => {
   const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
   const RULE = { wait: 15000, tries: 3, bitrate: 32000, level: 0.012, hold: 450 };       // level: 이보다 크면 말하는 중
   const out = new Map(), inn = new Map();        // out: 내 목소리를 듣는 사람, inn: 내가 듣는 사람
-  let mic = null, meter = null, bins = null, ctx = null, allowed = false, quiet = false, listeners = [], turn = 0, serial = 0, myTalk = 0;
+  let mic = null, meter = null, bins = null, ctx = null, allowed = false, quiet = false, volume = 1, listeners = [], turn = 0, serial = 0, myTalk = 0;
 
   const shut = p => { clearTimeout(p.timer); try { p.pc?.close(); } catch { /* 이미 닫힘 */ } if (p.el) { p.el.pause(); p.el.srcObject = null; } };
   const drop = (map, id) => { const p = map.get(id); if (p) { map.delete(id); shut(p); } };
@@ -54,7 +54,7 @@ window.Voice = opt => {
     } catch { if (inn.get(id) === p) drop(inn, id); }
   }
   // 소리를 껐으면 목소리도 안 들린다. 단 내 마이크가 켜져 있으면 들린다 (말만 하고 못 듣는 일이 없게)
-  const loud = (id, p) => { const m = quiet && !mic || hushed(id); if (p.el.muted !== m) p.el.muted = m; };
+  const loud = (id, p) => { const m = quiet && !mic || !volume || hushed(id); if (p.el.muted !== m) p.el.muted = m; if (p.el.volume !== volume) p.el.volume = volume; };       // 아이폰은 소리 크기를 못 바꾸게 막아서, 0일 때만 안 들린다
   function signal(id, d) {
     if (!d || typeof d.sdp !== 'string' || d.sdp.length > 20000 || !Number.isInteger(d.n)) return;
     if (d.k === 'offer') answer(id, d);
@@ -81,7 +81,7 @@ window.Voice = opt => {
   return {
     start, stop, signal, sync, listen,
     clear() { stop(); for (const id of [...inn.keys()]) drop(inn, id); },
-    set quiet(v) { quiet = v; }, get on() { return !!mic; }, get track() { return mic?.getAudioTracks()[0] ?? null; },
+    set quiet(v) { quiet = v; }, set volume(v) { volume = v; for (const [id, p] of inn) loud(id, p); }, get on() { return !!mic; }, get track() { return mic?.getAudioTracks()[0] ?? null; },
     talking: id => Date.now() - (id ? inn.get(id)?.talk ?? 0 : myTalk) < RULE.hold,
     // 연결을 끝내 못 만든 친구 수
     get unreached() { return [...out.values()].filter(p => p.dead && p.tries >= RULE.tries - 1).length; },
