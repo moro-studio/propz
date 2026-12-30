@@ -488,7 +488,7 @@ function hitPerson(px, py) {
 const gap = () => { const [a, b] = [...touches.values()]; return [hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
 room.addEventListener('pointerdown', e => {
   if (e.target.closest('.pop, textarea')) return; closeMenus(); touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { if (drag?.kind === 'erase') save(); drag = null; pinch = gap(); return; } if (touches.size > 2) return;
-  if (e.button === 2) return; const px = e.clientX, py = e.clientY, [x, z] = toBoard(px, py); if (editing) { stopEdit(); } document.activeElement?.blur?.();
+  if (e.button === 2) return; const px = e.clientX, py = e.clientY, [x, z] = toBoard(px, py), ended = !!editing; if (editing) { stopEdit(); } document.activeElement?.blur?.();
   const who = tool === 'move' && e.button === 0 ? hitPerson(px, py) : null, o = tool === 'move' && !who && e.button === 0 ? itemOf(e.target) : null;
   room.setPointerCapture(e.pointerId);
   if (who) drag = { kind: 'person', who, px, py };
@@ -497,7 +497,7 @@ room.addEventListener('pointerdown', e => {
   else if (o) { drag = { kind: 'press', o, px, py, ox: o.x, oy: o.y }; }
   else if (tool === 'pen' && e.button === 0) { const it = { type: 'draw', x: 0, y: 0, color: inkColor, lw: penFat, pts: [[Math.round(x * UNIT), Math.round(z * UNIT)]] }; drag = { kind: 'pen', it: add(it) }; }
   else if (tool === 'erase' && e.button === 0) { keep(); drag = { kind: 'erase', at: [x * UNIT, z * UNIT], any: rub(x * UNIT, z * UNIT, x * UNIT, z * UNIT) }; rubber.hidden = false; moveRubber(px, py); }
-  else drag = { kind: 'floor', px, py, vx: view.x, vz: view.z, far: false };
+  else drag = { kind: 'floor', px, py, vx: view.x, vz: view.z, far: false, ended };
   e.preventDefault();
 });
 room.addEventListener('pointermove', e => {
@@ -525,6 +525,7 @@ function endPointer(e) {
   else if (d.kind === 'item') { const [, , w, h] = boxOf(d.o); d.o.x = min(BOARD.w * UNIT - w * UNIT, max(0, d.o.x)); d.o.y = min(BOARD.h * UNIT - h * UNIT, max(0, d.o.y)); drawItem(d.o); drawPop(); save(); stepAside(d.o); }
   else if (d.kind === 'pen' || d.kind === 'size') { save(); }
   else if (d.kind === 'floor' && !d.far) {
+    if (d.ended) { select(null); return; }       // 글쓰기를 끝내려고 누른 것이다. 캐릭터는 다음에 누를 때부터 움직인다
     if (games.toss(x, z)) return;
     if (tool === 'text') {
       if (x < 0 || z < 0 || x > BOARD.w || z > BOARD.h) return; const o = add({ type: 'text', x: Math.round(min(BOARD.w * UNIT - 200, max(0, x * UNIT - 18))), y: Math.round(min(BOARD.h * UNIT - 200, max(0, z * UNIT - 28))), text: '', color: textInk, fw: textFat, bg: textBg, size: TEXT }); setTool('move'); edit(o, true); stepAside(o);
