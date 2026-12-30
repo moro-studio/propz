@@ -38,13 +38,14 @@
     starts: [[12.8, 11], [-11, 12.8], [-12.6, -11], [12.8, -9.6], [10.6, 13.2], [-13.2, 11], [-10.6, -13], [10.2, -12.2]],   // 네 귀퉁이. 8명이 넘으면 옆에 자리를 더 만든다
   };
   const CHANT = '무궁화꽃이 피었습니다';
-  /* 세복많게임: 큰절을 하면 앞사람에게서 1장을 뺏는다. 0장이면 파산(거지 옷), 마지막 한 명이 전부 가진다. team 1 노는 중, 2 파산 */
+  /* 세복많게임: 큰절을 하면 앞사람에게서 1장을 뺏는다. 0장이면 파산(압류 딱지), 마지막 한 명이 전부 가진다. team 1 노는 중, 2 파산 */
   const LUCK = {
     time: 60, late: 20, money: 3,        // 한 판 길이, 끝나기 이만큼 전부터 전구 원이 좁아진다 (초), 처음 가진 장수 (1장 = 1만 원)
     speed: 4.6,                 // 옷과 상관없이 모두 같은 빠르기
     bow: { kneel: 0.18, down: 0.27, hold: 0.32, up: 0.42 },     // 무릎 꿇기, 엎드리기, 머리 대고 있기, 일어나기 (초)
     cool: 0.25,                 // 다시 절하기까지
     range: 3, cone: 0.95,       // 닿는 거리, 앞쪽 각도
+    bot: { miss: 0.45, wait: [1.6, 2.4] },     // 봇 솜씨: 엉뚱한 데 절할 확률(0~1), 다음 절까지 쉬는 시간(초, 앞 값 + 0~뒤 값). 올리면 봇이 못한다
     tie: 0.4,                   // 이 안에 서로 절하면 맞절이라 무효
     guard: 3, guardLate: 1.2,   // 뜯긴 뒤 안 뜯기는 시간, 원이 좁아질 때
     dizzy: 1,                   // 간식에 맞으면 어지러운 시간
@@ -76,7 +77,7 @@
   /* 얼음썰매: 규칙과 저수지는 sled.js. team 1 달리는 중, 2 도착. 도착한 사람의 hp는 등수, pot은 장애물 자리를 정하는 번호 */
   const SLED = window.Sled.RULE;
   /* 썰매 축구: 규칙과 빙판, 공은 goal.js. 딸기팀(1) 대 귤팀(2). 썰매 움직임은 얼음썰매와 같다 */
-  const GOAL = window.Goal.RULE;
+  const GOAL = window.Goal.RULE, GOAL_MISS = 0.45;       // GOAL_MISS: 봇이 공을 엉뚱한 쪽으로 찰 확률(0~1). 올리면 봇이 못한다
   const TEAMS = ['', '딸기팀', '귤팀'];
   const GAMES = {
     luck: { name: '세복많게임', rule: '앞사람에게 큰절(Space)하면 세뱃돈 1장! 3장을 다 잃으면 파산!' },
@@ -101,7 +102,7 @@
   const GIFTS = {
     hanbokM: { name: '파란 누빔 한복', slot: 'body', high: 0.2, text: '아무 효과 없지만 귀가 따뜻해요', say: '귀도리까지 했어요' },
     hanbokF: { name: '하얀 누빔 한복', slot: 'body', fx: 'slide', high: 0.2, text: '치마가 사르르 미끄러져요', say: '세배하러 왔어요' },
-    beggar:  { name: '거지 옷', slot: 'set', off: true, tall: 0.3, text: '세뱃돈을 다 잃었어요', say: '한 푼만 줍쇼…' },
+    beggar:  { name: '거지 옷', slot: 'set', tall: 0.3, text: '아무 효과 없지만 마음만은 부자예요', say: '한 푼만 줍쇼…' },
     gat:     { name: '갓', slot: 'head', tall: 1.4, text: '아무 효과 없지만 점잖아요', say: '에헴' },
     tteokguk: { name: '떡국 한 그릇', slot: 'head', tall: 1.2, fx: 'slow', text: '국물 쏟을까 봐 천천히 걸어요', say: '한 살 더 먹었어요' },
     okchun:  { name: '저승캔디', slot: 'head', tall: 1.2, text: '아무 효과 없지만 할머니 댁 맛이에요', say: '이거 진짜 먹는 거야?' },
@@ -461,7 +462,7 @@
     const same = state !== 'entry' && me && actors.includes(me) ? { items: [...me.items], look: me.looked } : null;
     clearCast(); state = 'free'; const a = addActor(0, myName, Net.id, carried?.look ?? same?.look); setMe(a); firstBox(a); refill(); openVillage();
     if (fresh && fresh === room) toast('공유 버튼으로 친구를 불러보세요'); fresh = '';
-    if (carried) { recall(carried.chat); putOn(a, carried.items); if (carried.moved) mvCool = max(0, MOVE_RULE.cool - (Date.now() - carried.at) / 1000); arrived(); } else if (same) putOn(a, same.items); else if (brought = Closet.last()) putOn(a, brought);       // 지난번에 입던 옷
+    if (carried) { recall(carried.chat); putOn(a, carried.items); if (carried.moved) mvCool = max(0, MOVE_RULE.cool - (Date.now() - carried.at) / 1000); arrived(); } else { brought = null; if (same) putOn(a, same.items); }       // 새로 들어오면 기본 의상. 마을을 옮기거나 모임방에서 왔을 때만 입던 옷 그대로
   }
   function clearCast() { [...actors].forEach(removeActor); V.pickups.forEach(p => p.visible = false); }
   function openVillage() {
@@ -731,11 +732,13 @@
     if (host) bow(me); else { startBow(me); Net.toHost({ t: 'bow', d: r2(me.dir % (PI * 2)) }); }
   }
   function bow(a) { if (!canBow(a)) return; startBow(a); tellAll({ t: 'bow', i: a.id, d: r2(a.dir % (PI * 2)) }); }
+  // 봇: 사람이든 봇이든 제일 가까운 쪽으로 돌아서 절한다. 둘레 r 안에 아무도 없으면 안 한다
+  function bowNear(a, r) { const o = actors.filter(o => o !== a && !o.eye && gap(a, o) < r).sort((p, q) => gap(p, a) - gap(q, a))[0]; if (!o || !canBow(a)) return; a.dir = a.face = atan2(o.x - a.x, o.z - a.z); bow(a); }
   function startBow(a) {
     // 앞에 있는 가장 가까운 사람 쪽으로 돌아서 절한다
     const to = actors.filter(o => o !== a && !(o.eye && state === 'play') && (!lucky() || o.team === 1) && gap(a, o) < LUCK.range && inFront(a, o, 1.7)).sort((p, q) => gap(p, a) - gap(q, a))[0];
-    a.bowT = 0.001; a.bowAt = clock; a.bowed = false; a.goal = null; a.still = 0; if (to && state !== 'photo') a.dir = a.face = atan2(to.x - a.x, to.z - a.z);
-    const broke = lucky() && a.team === 2; if (!lucky() || !a.bot || broke) { a.bubble.textContent = broke ? '한 푼만 줍쇼…' : '새해 복 많이 받으세요!'; a.bubbleT = 1.6; }        // 놀이 중에는 봇의 말풍선을 줄인다
+    a.bowT = 0.001; a.bowAt = clock; a.bowed = false; a.goal = null; a.still = 0; if (to && state !== 'photo' && !(a.bot && lucky())) a.dir = a.face = atan2(to.x - a.x, to.z - a.z);
+    const broke = lucky() && a.team === 2; if (!lucky() || !a.bot || broke) { const court = a.items.includes('eunuch') || a.items.includes('lady'); a.bubble.textContent = broke ? '한 푼만 줍쇼…' : court ? '통촉하여 주시옵소서 즈언하' : '새해 복 많이 받으세요!'; a.bubbleT = !broke && court ? 2.4 : 1.6; }        // 놀이 중에는 봇의 말풍선을 줄인다
     beep(420, 0.08); beep(330, 0.1, 0.1);
   }
   function endBow(a) { if (!a.bowT) return; a.bowT = 0; a.bend(0, 0); a.body.position.z = 0; }
@@ -769,21 +772,21 @@
     if (v === me) { $('role').classList.remove('is-hit'); void $('role').offsetWidth; $('role').classList.add('is-hit'); } showBoard();
   }
   function viewTie(a, v) { V.pop((a.x + v.x) / 2, 1, (a.z + v.z) / 2); beep(700, 0.08); beep(700, 0.1, 0.12); }
-  // 파산: 입던 옷은 그대로 두고 압류 딱지를 붙인다. 제일 먼저 파산한 한 명만 거지 옷으로 갈아입는다
+  // 파산: 입던 옷은 그대로 두고 압류 딱지를 붙인다
   function goBroke(a, by) {
-    const first = !actors.some(o => o.team === 2); a.team = 2; a.hp = 0; a.goal = null; if (first) { strip(a); give(a, 'beggar'); } else V.burst(a.x, 1.6, a.z); showBoard();
-    tell(a, first ? '첫 번째로 파산! 거지 옷을 입었어요' : '파산! 압류 딱지가 붙었어요. 돌아다니며 구경해요'); const li = first ? `${a.name} 님이 제일 먼저 파산했어요` : `${a.name} 님이 파산했어요`; notice(li); tellAll({ t: 'note', s: li });
+    a.team = 2; a.hp = 0; a.goal = null; V.burst(a.x, 1.6, a.z); showBoard();
+    tell(a, '파산! 압류 딱지가 붙었어요. 돌아다니며 구경해요'); const li = `${a.name} 님이 파산했어요`; notice(li); tellAll({ t: 'note', s: li });
     if (a.bot) speak(a, ['한 푼만 줍쇼…', '떡국이라도 한 그릇…', '내 세뱃돈…'][random() * 3 | 0]); if (by?.bot && random() < 0.5) speak(by, '새해 복 많이 받으세요~');
   }
   function joinLuck(a) {
-    Object.assign(a, { placed: false, team: 1, hp: LUCK.money, safe: false, wait: random(), bowWait: 0.6 + random() * 1.6, toss: 4 + random() * 6, vx: 0, vz: 0, goal: null, still: 0, net: null }); endBow(a); a.bowCool = a.guardT = 0;
+    Object.assign(a, { placed: false, team: 1, hp: LUCK.money, safe: false, wait: random(), bowWait: 0.6 + random() * LUCK.bot.wait[1], toss: 4 + random() * 6, vx: 0, vz: 0, goal: null, still: 0, net: null }); endBow(a); a.bowCool = a.guardT = 0;
     // 공터에 동그랗게 둘러선다
     const used = actors.filter(o => o !== a && o.placed); [a.x, a.z] = CIRCLE.find(([x, z]) => used.every(o => hypot(o.x - x, o.z - z) > 1.2)) ?? CIRCLE[a.id]; a.placed = true; a.dir = a.face = atan2(-a.x, -a.z); a.warp++;
   }
   const CIRCLE = [...Array(8)].map((_, i) => [sin(i * PI / 4 + 0.4) * 4, cos(i * PI / 4 + 0.4) * 4]).concat([...Array(12)].map((_, i) => [sin(i * PI / 6) * 6.6, cos(i * PI / 6) * 6.6]));
   let pot = 0, leaked = 0, leakT = 0, rushT = 0;
   function startLuck() {
-    unpair(1e4); endUfo(); actors.forEach(a => { a.team = 0; a.placed = false; }); actors.forEach(a => { if (a.items.includes('beggar')) { strip(a); give(a, random() < 0.5 ? 'hanbokM' : 'hanbokF'); } joinLuck(a); });
+    unpair(1e4); endUfo(); actors.forEach(a => { a.team = 0; a.placed = false; }); actors.forEach(joinLuck);
     pot = actors.length * LUCK.money; leaked = 0; leakT = 0; rushT = 0; gameLeft = LUCK.time; winner = 0; viewPlay(); setPhase('intro', 3.2);
   }
   function viewLuckPlay() {
@@ -800,23 +803,23 @@
     const on = mode === 'luck' && state === 'play'; $('role').hidden = !on;
     for (const a of actors) {
       a.rich(mode === 'luck' && a.id + 1 === winner && ['over', 'photo', 'result'].includes(state), min(1.25, 0.85 + pot * 0.007));
-      a.seize(mode === 'luck' && a.team === 2 && !a.items.includes('beggar') && ['play', 'over', 'photo', 'result'].includes(state));
+      a.seize(mode === 'luck' && a.team === 2 && ['play', 'over', 'photo', 'result'].includes(state));
       const t = lucky() ? a.team : 0; a.mark(t === 1 && a === me ? 3 : 0); a.hpEl.hidden = !(on && t); if (a.hpEl.hidden) continue;
       const text = t === 2 ? '파산' : `💵 ${a.hp}`; if (a.hpEl.textContent !== text) a.hpEl.textContent = text; a.hpEl.dataset.team = t === 2 ? 'broke' : 'cash'; 
     }
     if (!on) return;
     $('role').dataset.role = me.team === 2 ? 'broke' : 'cash'; $('role-text').textContent = me.eye ? '구경 중' : me.team === 2 ? '파산했어요' : `💵 ${me.hp}장`; showCount();
   }
-  // 봇: 돈이 있는 가까운 사람에게 다가가 절한다. 상대가 먼저 엎드리면 가끔 맞절한다
+  // 봇: 사람과 봇을 가리지 않고 가까운 쪽에 절한다. 닿는 곳에 줄 수 있는 사람이 있으면 그중 제일 가까운 쪽, 다들 방금 줬으면 그래도 제일 가까운 쪽. 아무도 안 닿으면 제일 가까운 사람에게 다가간다. 상대가 먼저 엎드리면 가끔 맞절한다 (봇끼리는 드물게)
   function thinkLuck(a, dt) {
     if (a.eye || phase !== 'fight') { a.goal = null; return; }
     if (a.dizzyT > 0 || bowing(a)) return;
-    if (a.team === 2) { if (!a.goal && (a.wait -= dt) < 0) { a.wait = 1.5 + random() * 3; a.goal = [-8 + random() * 16, -8 + random() * 16]; if (random() < 0.3) bow(a); } return; }
-    a.bowWait -= dt; const list = rich().filter(o => o !== a && o.guardT <= 0.4).sort((p, q) => gap(p, a) - gap(q, a)), v = list[0];
-    const foe = rich().find(o => o !== a && bowing(o) && !o.bowed && o.bowT < 0.3 && gap(a, o) < LUCK.range && inFront(o, a)); if (foe && foe !== a.seen) { a.seen = foe; if (a.guardT <= 0 && random() < 0.35) { a.dir = a.face = atan2(foe.x - a.x, foe.z - a.z); bow(a); return; } } else if (!foe) a.seen = null;
+    if (a.team === 2) { if (!a.goal && (a.wait -= dt) < 0) { a.wait = 1.5 + random() * 3; a.goal = [-8 + random() * 16, -8 + random() * 16]; if (random() < 0.3) bowNear(a, 4); } return; }
+    a.bowWait -= dt; const all = rich().filter(o => o !== a).sort((p, q) => gap(p, a) - gap(q, a)), list = all.filter(o => o.guardT <= 0.4), reach = o => gap(o, a) < LUCK.range - 0.6, v = list[0] && reach(list[0]) ? list[0] : all[0] && reach(all[0]) ? all[0] : list[0] ?? all[0];
+    const foe = rich().find(o => o !== a && bowing(o) && !o.bowed && o.bowT < 0.3 && gap(a, o) < LUCK.range && inFront(o, a)); if (foe && foe !== a.seen) { a.seen = foe; if (a.guardT <= 0 && random() < (foe.bot ? 0.08 : 0.35)) { a.dir = a.face = atan2(foe.x - a.x, foe.z - a.z); bow(a); return; } } else if (!foe) a.seen = null;
     if ((a.toss -= dt) < 0) { a.toss = 5 + random() * 8; const t = list[random() * min(3, list.length) | 0]; if (t && gap(t, a) > 3 && gap(t, a) < TOSS.range - 1) toss(a, t); }
     if (!v) { if (!a.goal) a.goal = [-4 + random() * 8, -4 + random() * 8]; return; }
-    const d = gap(v, a); if (d < LUCK.range - 0.6 && a.bowWait <= 0) { a.bowWait = 0.7 + random() * 1.5; a.dir = a.face = atan2(v.x - a.x, v.z - a.z); bow(a); return; }
+    const d = gap(v, a); if (d < LUCK.range - 0.6 && a.bowWait <= 0) { a.bowWait = LUCK.bot.wait[0] + random() * LUCK.bot.wait[1]; a.dir = a.face = atan2(v.x - a.x, v.z - a.z) + (random() < LUCK.bot.miss ? (random() < 0.5 ? -1 : 1) * (1.2 + random() * 0.8) : 0); bow(a); return; }
     if ((a.wait -= dt) < 0) { a.wait = 0.3 + random() * 0.4; const side = random() - 0.5; a.goal = a.bowWait > 0.5 && d < 4 ? [a.x - (v.x - a.x) / d * 2 + side * 3, a.z - (v.z - a.z) / d * 2 + side * 3] : [v.x + side, v.z - side]; }
   }
   function tickLuck(dt) {
@@ -886,8 +889,8 @@
       if (near.length && (state !== 'play' || phase === 'chant' && random() < 0.35)) toss(a, near[random() * near.length | 0]);
     }
     if (state === 'play') return mode === 'home' ? thinkHome(a, dt) : mode === 'goal' ? thinkGoal(a, dt) : mode === 'sled' ? thinkSled(a, dt) : mode === 'luck' ? thinkLuck(a, dt) : mode === 'snow' ? thinkSnow(a, dt) : mode === 'tag' ? thinkTag(a, dt) : thinkPlay(a, dt);
-    if ((a.bowWait -= dt) < 0) { a.bowWait = (9 + random() * 16) * CROWD; if (actors.some(o => o !== a && gap(a, o) < 4)) bow(a); }        // 마을에서도 가끔 세배한다
-    if ((a.talk -= dt) < 0) { a.talk = (30 + random() * 35) * CROWD; speak(a, BOT_TALK[random() * BOT_TALK.length | 0]); }
+    if ((a.bowWait -= dt) < 0) { a.bowWait = (9 + random() * 16) * CROWD; bowNear(a, 4); }        // 마을에서도 가끔 세배한다
+    if ((a.talk -= dt) < 0) { a.talk = (30 + random() * 35) * CROWD; const s = BOT_TALK[random() * BOT_TALK.length | 0]; speak(a, s === '한복 예쁘다' && a.items.includes('eunuch') ? '즈언하~' : s); }
     if ((a.box || state === 'free') && (a.wantGift -= dt) < 0) {
       if (!a.box) { callBox(a); a.wantGift = a.box ? 1 : 5; return; }                        // 봇도 가끔 새로 뽑는다
       const p = gifts().filter(p => canOpen(a, p)).sort((p, q) => hypot(p.userData.x - a.x, p.userData.z - a.z) - hypot(q.userData.x - a.x, q.userData.z - a.z))[0];
@@ -1388,7 +1391,7 @@
   function strike(a, aim) {
     const dx = puck.x - a.x, dz = puck.z - a.z, d = hypot(dx, dz) || 0.01; if (phase !== 'fight' || d > GOAL.reach || (dx * sin(aim) + dz * cos(aim)) / d < 0.25) return;
     // 상대 골대 쪽을 보고 차면 골대로 조금 휘어 준다
-    let way = atan2(sin(aim) * 0.8 + dx / d * 0.2, cos(aim) * 0.8 + dz / d * 0.2); const off = turnTo(way, atan2(max(-3.4, min(3.4, puck.x)) - puck.x, GOAL.cz + ahead(a.team) * GOAL.line - puck.z)); if (abs(off) < 0.75) way += off * 0.6;
+    let way = atan2(sin(aim) * 0.8 + dx / d * 0.2, cos(aim) * 0.8 + dz / d * 0.2); const off = turnTo(way, atan2(max(-3.4, min(3.4, puck.x)) - puck.x, GOAL.cz + ahead(a.team) * GOAL.line - puck.z)); if (host && a.bot && random() < GOAL_MISS) way += (random() < 0.5 ? -1 : 1) * (0.7 + random() * 0.9); else if (abs(off) < 0.75) way += off * 0.6;       // 봇은 가끔 40~90도 빗맞는다
     puck.vx = puck.vx * 0.5 + sin(way) * GOAL.kick; puck.vz = puck.vz * 0.5 + cos(way) * GOAL.kick; puck.by = a; V.puff(puck.x, 0.9, puck.z); beep(300, 0.09); beep(190, 0.12, 0.03);
   }
   function kick(a) { strike(a, a.aim); if (!host && a === me) Net.toHost({ t: 'kick', d: r2(a.aim) }); }
@@ -1798,7 +1801,6 @@
     wear: list => { if (host) dress(me, list); else Net.toHost({ t: 'wear', l: list }); },
     toggled(on) { if (!V || !me) return; if (on) { keys.clear(); me.goal = null; me.dir = V.facing; if (me.dizzyT <= 0) me.face = V.facing; } const low = Closet.sheet.matches; V.closeUp(on, low ? 0 : max(0, 540 - innerWidth / 2), low ? innerHeight * 0.22 : 0); },
   }, b => $('hud').querySelector('.topbar').after(b));
-  setInterval(() => { if (me && state === 'free') Closet.keep(outfit()); }, 2000);
   $('swap').addEventListener('click', async () => {
     $('swap').blur(); const s = shop(); if (!s?.on || !canBox()) { askBox(); return; }         // 지금 못 뽑는 때면 횟수를 쓰지 않고 이유만 알려준다
     if (s.busy || clock - boxAt < 1.5) return;
@@ -2072,7 +2074,7 @@
     message(id, m) { if (!leaving) (host ? fromGuest : fromHost)(id, m); },
   };
   // 잠깐 혼자 방장이었다가 친구들 쪽에 합쳐질 때도(here) 지금 입은 옷과 얼굴을 알린다. 그래야 옷이 안 바뀐다
-  function hello() { helloT = 2; const here = me && state !== 'entry' && actors.includes(me); Net.toHost({ t: 'hello', n: myName, i: welcomed && me ? me.id : -1, k: welcomed && me ? me.items : [], v: Travel.HERE, l: (here ? me.looked : carried?.look) || 0, ar: here || carried ? { items: here && !carried ? me.items : carried.items, moved: !!carried?.moved } : (brought = Closet.last()) ? { items: brought, moved: false } : 0 }); }
+  function hello() { helloT = 2; const here = me && state !== 'entry' && actors.includes(me); Net.toHost({ t: 'hello', n: myName, i: welcomed && me ? me.id : -1, k: welcomed && me ? me.items : [], v: Travel.HERE, l: (here ? me.looked : carried?.look) || 0, ar: here || carried ? { items: here && !carried ? me.items : carried.items, moved: !!carried?.moved } : (brought = null, 0) }); }
 
   /* 친구 → 방장 */
   function fromGuest(id, m) {

@@ -693,13 +693,11 @@ const sleeves = (g, mat, mitt) => { for (const s of [-1, 1]) { put(g, pill(0.29,
     return g;
   }
 
-  function gearRice() {   // 고봉밥과 숟가락. 위에 계란후라이가 얹힐 수 있다
+  function gearRice() {   // 고봉밥. 위에 계란후라이가 얹힐 수 있다
     const g = G(), h = onHead(g, 1.16), bowl = clay('#FAF9F6', { roughness: 0.2, envMapIntensity: 1 }), rice = [clay('#FFFDF6', { roughness: 0.5 }), clay('#F6F0E2', { roughness: 0.5 })];
     put(h, lathe([[0.001, 0], [0.5, 0], [0.52, 0.12], [0.86, 0.38], [1.1, 0.8], [1.16, 1.02], [1.1, 1.04], [1.02, 0.86]], 44), bowl);
     put(h, ball(1.02, 30), rice[1], 0, 0.88, 0, { s: [1, 0.5, 1] });
     for (let i = 0; i < 120; i++) { const u = Math.sqrt((i + 0.5) / 120), a = i * 2.39996, rr = u * 1.0; put(h, ball(1, 7), rice[i % 2], cos(a) * rr, 0.9 + 0.52 * Math.sqrt(Math.max(0, 1 - u * u * 0.92)) + rnd(i) * 0.04, sin(a) * rr, { s: [0.13, 0.06, 0.065], r: [rnd(i + 1) * 0.8, rnd(i + 2) * 6, rnd(i + 3) * 0.8] }); }
-    const s = new THREE.Group(); s.position.set(0.72, 1.3, 0.1); s.rotation.set(0.15, 0, -0.75); h.add(s);
-    put(s, pill(0.04, 0.45), clay('#C9CED8', { roughness: 0.25, metalness: 0.6, envMapIntensity: 1.3 }), 0, 0.25, 0); put(s, pill(0.085, 0.75), clay('#A9683B', { roughness: 0.6 }), 0, 0.95, 0, { s: [1, 1, 0.7] }); for (const y of [0.75, 1.15]) put(s, ball(0.035, 8), clay('#C9CED8', { metalness: 0.6, roughness: 0.3 }), 0, y, 0.062);
     return g;
   }
   function gearEgg() {
@@ -1059,10 +1057,9 @@ const sleeves = (g, mat, mitt) => { for (const s of [-1, 1]) { put(g, pill(0.29,
     put(g, lathe(pts, 44), mat); const run = pts.slice(2).map(([r, y]) => [r + 0.004, y]);
     for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * PI * 2; put(g, tube(run.map(([r, y]) => [sin(a) * r, y, cos(a) * r]), 0.017), line); }
   }
-  function furHood(g, mat, line, fur) {
-    hood(g, mat, fur, 1.46, 2.12); const y = HEAD + 0.06;
+  function furHood(g, mat, fur) {
+    hood(g, mat, fur, 1.46, 2.12);
     for (let i = 0; i < 30; i++) { const a = i / 30 * PI * 2; const [u, v, q] = RIM(a); put(g, ball(0.25 + rnd(i) * 0.04, 12), fur, u * 1.02, HEAD + v * 1.02, q + 0.05); }
-    for (let i = -4; i <= 4; i++) { const u = i * 0.3, p = []; for (let k = 0; k <= 8; k++) { const t = 1.62 + k / 8 * 1.2, q = Math.sqrt(1.475 * 1.475 - u * u); p.push([u, y + sin(t) * q, -0.12 + cos(t) * q]); } put(g, tube(p, 0.017), line); }
     put(g, lathe([[1.34, 2.55], [1.22, 2.2], [1.12, 1.92], [1.04, 1.9], [1.0, 2.2]], 36), mat, 0, 0, -0.16); put(g, donut(1.08, 0.13), fur, 0, 1.94, -0.16, { r: [PI / 2, 0, 0] });
   }
   function cuffs(g, fur) { for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; put(g, ball(0.13, 10), fur, s * 1.05 + cos(a) * 0.25 * 0.82, 1.17 - s * cos(a) * 0.25 * -0.57 * -1, 0.06 + sin(a) * 0.25, { part: 'arm' }); } }
@@ -1073,7 +1070,7 @@ const sleeves = (g, mat, mitt) => { for (const s of [-1, 1]) { put(g, pill(0.29,
     for (const s of [-1, 1]) { put(g, pill(0.38, 0.2), pants, s * 0.38, 0.55, 0, { part: 'leg' }); put(g, donut(0.29, 0.06), clay('#5B4B7C'), s * 0.36, 0.4, 0.02, { r: [PI / 2, 0, 0], part: 'leg' }); put(g, ball(0.42, 20), black, s * 0.36, 0.2, 0.15, { s: [0.88, 0.55, 1.3], part: 'leg' }); put(g, donut(0.26, 0.055), white, s * 0.36, 0.33, 0.06, { r: [PI / 2, 0, 0], part: 'leg' }); put(g, ball(0.1, 10), white, s * 0.36, 0.3, 0.62, { s: [1, 0.6, 0.6], part: 'leg' }); }
     put(g, tube([[-0.36, 2.06, 0.44], [0, 1.72, 0.82], [0.34, 1.4, 0.93]], 0.095), tie); put(g, tube([[0.36, 2.06, 0.44], [0.1, 1.84, 0.72]], 0.095), tie);
     put(g, rbox(0.62, 0.15, 0.07, 0.03), tie, 0.42, 1.38, 0.93, { r: [-0.3, 0.42, 0] }); for (const [x, l] of [[0.1, 0.42], [0.28, 0.62]]) put(g, tube([[x, 1.36, 0.99], [x - 0.02, 1.0, 1.14], [x + 0.02, 1.36 - l - 0.1, 1.26]], 0.07), tie);
-    topPart(g, h => furHood(h, blue, line, fur), 1.5); brooch(g, 0.5, 1.72, 0.78); return g;
+    topPart(g, h => furHood(h, blue, fur), 1.5); brooch(g, 0.5, 1.72, 0.78); return g;
   }
   function gearHanbokF(g = G()) {   // 하얀 누빔 두루마기, 진분홍 치마, 하얀 털 귀도리
     const white = clay('#FBF6EF', { roughness: 0.4 }), line = clay('#DDD2CB', { roughness: 0.5 }), fur = clay('#F3E4DF', { roughness: 1 }), pink = clay('#E8265F', { roughness: 0.42 }), deep = clay('#C91A4E', { roughness: 0.45 }), red = clay('#D93A3A', { roughness: 0.4 }), tie = clay('#F2B9CB', { roughness: 0.4 });
@@ -1081,7 +1078,7 @@ const sleeves = (g, mat, mitt) => { for (const s of [-1, 1]) { put(g, pill(0.29,
     quilt(g, white, line, [[0.001, 0.58], [1.42, 0.58], [1.5, 0.64], [1.32, 1.0], [1.03, 1.42], [0.78, 1.82], [0.5, 2.1]], 38); sleeves(g, white); cuffs(g, fur);
     for (const s of [-1, 1]) put(g, ball(0.4, 20), red, s * 0.38, 0.2, 0.95, { s: [0.85, 0.5, 1.4] });
     put(g, tube([[0.36, 2.06, 0.44], [0, 1.72, 0.84], [-0.36, 1.4, 0.98]], 0.09), line); put(g, tube([[-0.36, 2.06, 0.44], [-0.1, 1.84, 0.74]], 0.09), line); for (const [x, l] of [[-0.44, 0.3], [-0.3, 0.45]]) put(g, tube([[x, 1.36, 1.0], [x - 0.02, 1.1, 1.18], [x + 0.02, 1.3 - l, 1.28]], 0.06), tie);
-    topPart(g, h => furHood(h, white, line, fur), 1.5); brooch(g, 0.48, 1.74, 0.78); return g;
+    topPart(g, h => furHood(h, white, fur), 1.5); brooch(g, 0.48, 1.74, 0.78); return g;
   }
   function gearTiger() {   // 호랑이 옷
     const g = G(), o = clay('#F0A13A'), w = clay('#FFF6E6'), k = clay('#2F2733'), y = HEAD; coat(g, o, 1.0, 0.56); sleeves(g, o, w); legs(g, o, w); hood(g, o, w, 1.46); put(g, ball(0.72, 24), w, 0, 1.2, 0.52, { s: [0.9, 1, 0.72] });

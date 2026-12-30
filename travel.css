@@ -50,7 +50,7 @@
 @media (hover: hover) { .moving.moving--meet .button:not(#none#none#none):hover { text-decoration-thickness: 3px; } }
 .moving--meet .moving__close:hover { background: rgba(255, 255, 255, 0.16); }
 .moving b { min-width: 44px; color: var(--color-accent); font-variant-numeric: tabular-nums; }
-.moving .button { min-width: 0; height: 44px; padding: 0 var(--space-4); pointer-events: auto; }
+.moving .button { flex: none; min-width: 0; height: 44px; padding: 0 var(--space-4); white-space: nowrap; pointer-events: auto; }
 /* 마을 바꾸기: 소리 버튼 왼쪽 */
 .corner { align-items: center; }
 /* 설정: 마을 테마, 소리 크기를 모아 둔 창. 오른쪽 위 설정 단추 아래에 열린다 */
@@ -74,7 +74,7 @@
 .set #move:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 #set-open[aria-expanded="true"] { background: #FFFFFF; color: #2B2F5A; } #set-open[aria-expanded="true"] .icon { filter: none; }
 @media (max-width: 1023px) { .set { top: 72px; right: var(--space-4); max-height: calc(100% - 88px); } }
-@media (max-width: 767px) { .moving { top: 136px; padding-left: 14px; font: var(--text-label); white-space: normal; } }
+@media (max-width: 767px) { .moving { top: 136px; width: max-content; padding-left: 20px; border-radius: 28px; gap: var(--space-2); white-space: normal; word-break: keep-all; overflow-wrap: anywhere; } #moving :is(span, b) { font-size: 15px; line-height: 22px; } .moving span { min-width: 0; text-wrap: balance; } .moving b { flex: none; min-width: 32px; text-align: center; white-space: nowrap; } }
 /* 다들 모임방에 모여있어요: 채팅창 위 가운데. 채팅 글이 늘면 그 위로 올라간다 */
 .moving.moving--meet { top: auto; bottom: calc(100% + var(--space-3)); z-index: 1; width: max-content; max-width: 100%; }
 .moving--meet span { min-width: 0; }

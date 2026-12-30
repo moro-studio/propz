@@ -428,7 +428,7 @@
     const same = state !== 'entry' && me && actors.includes(me) ? { items: [...me.items], look: me.looked } : null;
     clearCast(); state = 'free'; const a = addActor(0, myName, Net.id, carried?.look ?? same?.look); setMe(a); firstBox(a); refill(); openVillage();
     if (fresh && fresh === room) toast('공유 버튼으로 친구를 불러보세요'); fresh = '';
-    if (carried) { recall(carried.chat); putOn(a, carried.items); if (carried.moved) mvCool = max(0, MOVE_RULE.cool - (Date.now() - carried.at) / 1000); arrived(); } else if (same) putOn(a, same.items); else if (brought = Closet.last()) putOn(a, brought);       // 지난번에 입던 옷
+    if (carried) { recall(carried.chat); putOn(a, carried.items); if (carried.moved) mvCool = max(0, MOVE_RULE.cool - (Date.now() - carried.at) / 1000); arrived(); } else { brought = null; if (same) putOn(a, same.items); }       // 새로 들어오면 기본 의상. 마을을 옮기거나 모임방에서 왔을 때만 입던 옷 그대로
   }
   function clearCast() { [...actors].forEach(removeActor); V.pickups.forEach(p => p.visible = false); }
   function openVillage() {
@@ -1196,7 +1196,6 @@
     wear: list => { if (host) dress(me, list); else Net.toHost({ t: 'wear', l: list }); },
     toggled(on) { if (!V || !me) return; if (on) { keys.clear(); me.goal = null; me.dir = V.facing; if (me.dizzyT <= 0) me.face = V.facing; } const low = Closet.sheet.matches; V.closeUp(on, low ? 0 : max(0, 540 - innerWidth / 2), low ? innerHeight * 0.22 : 0); },
   }, b => $('hud').querySelector('.topbar').after(b));
-  setInterval(() => { if (me && state === 'free') Closet.keep(outfit()); }, 2000);
   $('swap').addEventListener('click', async () => {
     $('swap').blur(); const s = shop(); if (!s?.on || !canBox()) { askBox(); return; }         // 지금 못 뽑는 때면 횟수를 쓰지 않고 이유만 알려준다
     if (s.busy || clock - boxAt < 1.5) return;
@@ -1470,7 +1469,7 @@
     message(id, m) { if (!leaving) (host ? fromGuest : fromHost)(id, m); },
   };
   // 잠깐 혼자 방장이었다가 친구들 쪽에 합쳐질 때도(here) 지금 입은 옷과 얼굴을 알린다. 그래야 옷이 안 바뀐다
-  function hello() { helloT = 2; const here = me && state !== 'entry' && actors.includes(me); Net.toHost({ t: 'hello', n: myName, i: welcomed && me ? me.id : -1, k: welcomed && me ? me.items : [], v: Travel.HERE, l: (here ? me.looked : carried?.look) || 0, ar: here || carried ? { items: here && !carried ? me.items : carried.items, moved: !!carried?.moved } : (brought = Closet.last()) ? { items: brought, moved: false } : 0 }); }
+  function hello() { helloT = 2; const here = me && state !== 'entry' && actors.includes(me); Net.toHost({ t: 'hello', n: myName, i: welcomed && me ? me.id : -1, k: welcomed && me ? me.items : [], v: Travel.HERE, l: (here ? me.looked : carried?.look) || 0, ar: here || carried ? { items: here && !carried ? me.items : carried.items, moved: !!carried?.moved } : (brought = null, 0) }); }
 
   /* 친구 → 방장 */
   function fromGuest(id, m) {

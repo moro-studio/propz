@@ -99,6 +99,7 @@ const WEAR = {   // 이름, 부위, 머리 위 높이, 같은 종류, 손. newye
     toddle: ['걸음마 애기', 'set', 0, ''],
     eunuch: ['내시 옷', 'set', 1, ''],
     lady: ['당의와 가체', 'set', 0.6, ''],
+    beggar: ['거지 옷', 'set', 0.3, ''],
     cat: ['머리 위 고양이', 'head', 1.7, ''],
     bin: ['쓰레기통 모자', 'head', 1.9, ''],
     fedora: ['중절모', 'head', 0.8, ''],
@@ -233,13 +234,13 @@ function pick(a) {   // 옷 뽑기: 겹치는 부위만 바뀐다
   const can = Object.keys(WEAR).filter(k => !SKIP.includes(k) && !a.items.includes(k) && !(['hold', 'eyes'].includes(part(k)) && a.items.some(o => part(o) !== part(k) && bumps(k, o)))), kinds = [...new Set(can.map(k => WEAR[k][3] || k))], one = kinds[random() * kinds.length | 0], same = can.filter(k => (WEAR[k][3] || k) === one), k = same[random() * same.length | 0];
   a.items.filter(o => bumps(k, o)).forEach(o => a.takeOff(o)); a.items = a.items.filter(o => !bumps(k, o)); a.wear(k); a.items.push(k); a.fresh = performance.now() + 700; return k;
 }
-// 마을에서 왔으면 거기서 입던 옷 그대로 (travel.js가 이 탭에 남긴다). 주소로 바로 왔으면 지난번 옷, 처음이면 하나 뽑아 입는다
+// 마을에서 왔으면 거기서 입던 옷 그대로 (travel.js가 이 탭에 남긴다). 새로 열었으면 기본 의상
 let bag = null; try { bag = JSON.parse(sessionStorage.getItem('propz-wear') ?? (location.hash.startsWith('#wear=') ? decodeURIComponent(location.hash.slice(6)) : 'null')); sessionStorage.removeItem('propz-wear'); } catch { /* 저장소가 막힌 곳 */ } if (location.hash.startsWith('#wear=')) try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 파일로 열면 못 바꾸는 브라우저가 있다 */ }
-const fromVillage = Array.isArray(bag?.items ?? bag), own = [...new Set(fromVillage ? bag.items ?? bag : window.Closet?.last() ?? data.me.items)].filter(k => typeof k === 'string' && Object.hasOwn(WEAR, k)).filter((k, i, l) => !(k === 'gat' && l.includes('longBlack'))).slice(0, 8), first = own; if (fromVillage) data.me.look = lookOf(bag.look);
+const fromVillage = Array.isArray(bag?.items ?? bag), own = [...new Set(fromVillage ? bag.items ?? bag : [])].filter(k => typeof k === 'string' && Object.hasOwn(WEAR, k)).filter((k, i, l) => !(k === 'gat' && l.includes('longBlack'))).slice(0, 8), first = own; if (fromVillage) data.me.look = lookOf(bag.look);
 const NET = window.Net?.id ?? 'me', nickOf = s => clean(WORDS(s)).slice(0, 8); let nick = data.me.name === '나' ? '' : nickOf(data.me.name); try { nick ||= nickOf(localStorage.getItem('propz-nick')); nick = nickOf(JSON.parse(sessionStorage.getItem('village-note'))?.name) || nick; } catch { /* 저장소가 막힌 곳 */ }       // 마을에서 쓰던 닉네임으로 들어온다
 const me = addPerson(NET, WHO, nick || '나', (innerWidth > 767 ? 34 : 36) + (random() - 0.5) * (innerWidth > 767 ? 16 : 5), 15 + random() * 3, first, data.me.look);
 const byId = id => people.find(a => a.id === id), here = a => a === me || a.page === data.page.id;       // 다른 페이지를 보는 사람은 안 보인다
-if (!own.length && !fromVillage) { pick(me); pick(me); } data.me.items = [...me.items];
+data.me.items = [...me.items];
 
 // 제자리에 있은 시간으로 자세를 정한다. idle은 마지막으로 뭔가 만진 때
 function restOf(a, now) { if (a.seat) return 'sit'; if (a.net) return a.net.pose; const s = (now - a.still) / 1000, q = (now - a.idle) / 1000; return s >= REST.lie && q >= REST.lie ? 'lie' : s >= REST.sit ? 'sit' : 'stand'; }
@@ -586,7 +587,7 @@ let glide = null; function show(o) { const [x, y, w, h] = boxOf(o); view.follow 
 // 옷장 (closet.js): 모임방에는 두 마을의 옷이 다 있다
 function dress(list) {
   const want = []; for (const k of wearOf(list)) if (!want.some(q => bumps(k, q))) want.push(k); me.items.filter(k => !want.includes(k)).forEach(k => me.takeOff(k)); want.filter(k => !me.items.includes(k)).forEach(k => me.wear(k));
-  me.items = want; me.fresh = performance.now() + 700; data.me.items = [...want]; window.Closet.keep(want); tellMe(); save(); refreshCard(); kick();
+  me.items = want; me.fresh = performance.now() + 700; data.me.items = [...want]; tellMe(); save(); refreshCard(); kick();
 }
 window.Closet?.setup({ cls: 'btn btn--icon', items: () => me.items, can: k => Object.hasOwn(WEAR, k), bumps, wear: dress,
   toggled(on) { document.getElementById('closet').classList.add('closet--light'); if (!on) { kick(); return; } closeMenus(); closeCard(); me.goal = null; if (window.Closet.sheet.matches) { view.follow = false; glide = { x: me.x, z: me.z - 3 + size.h * 0.24 / view.s }; } else view.follow = true; kick(); },

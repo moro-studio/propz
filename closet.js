@@ -2,14 +2,14 @@
    옷을 뽑지 않고 골라 입는다. 옷은 모두 있고 누구나 입을 수 있다. 여기서는 목록과 화면만 맡고, 실제로 입히는 일은 부르는 쪽(game.js, meeting.js)이 한다
    옷을 새로 만들면: LIST에 한 줄 더하고 closet/이름.webp (160 x 160, 바탕 투명)를 넣는다. 그림이 없으면 이름만 보인다
    새 테마를 만들면: THEMES에 한 줄 더하고, 그 테마 옷은 LIST의 '있는 곳'에 같은 글자를 쓴다
-   LIST에 없는 옷: 거지 옷(파산했을 때만), 체리(둘이 짝이 돼야 해서) */
+   LIST에 없는 옷: 체리(둘이 짝이 돼야 해서) */
 window.Closet = (() => {
   'use strict';
-  const HOME = new URL('closet/', document.currentScript.src).href, KEEP = 'propz-closet';
+  const HOME = new URL('closet/', document.currentScript.src).href;
   // [부위, 있는 곳(n 새해 마을만, c 크리스마스 마을만, 비었으면 둘 다), '이름표:이름|…']
   const LIST = [
     ['all', '', 'snowman:눈사람 옷|skeleton:해골 옷|sheep:양 옷'],
-    ['all', 'n', 'tiger:호랑이 옷|magpie:까치 옷|bear:곰 옷|rabbit:왕토끼 인형 옷|jar:김장독 옷|duvet:두꺼운 솜이불|crawl:기는 애기|toddle:걸음마 애기|eunuch:내시 옷|lady:당의와 가체'],
+    ['all', 'n', 'tiger:호랑이 옷|magpie:까치 옷|bear:곰 옷|rabbit:왕토끼 인형 옷|jar:김장독 옷|duvet:두꺼운 솜이불|crawl:기는 애기|toddle:걸음마 애기|eunuch:내시 옷|lady:당의와 가체|beggar:거지 옷'],
     ['all', 'c', 'fairy:꽃잎 요정 옷|tree:트리 옷|ginger:진저쿠키 옷|alien:외계인|ghost:유령'],
     ['head', '', 'bungeo:붕어빵 탈|apple:한입 먹은 사과|mug:코코아 컵|cat:머리 위 고양이|bin:쓰레기통 모자|fedora:중절모|perm:뽀글 파마|toilet:변기|bald:가운데만 빈 머리|ribbon:왕리본|nest:새 둥지|plant:화분|rice:고봉밥|egg:계란후라이|pom1:파란 지그재그 방울모자|pom2:노란 눈송이 방울모자|pom3:분홍 줄무늬 방울모자|pom4:주황 단풍 방울모자|pom5:빨간 땡땡이 방울모자|pom6:초록 체크 방울모자|pom7:노을 줄무늬 방울모자|pom8:민트 땡땡이 방울모자|pom9:청록 지그재그 방울모자|pom10:분홍 뜨개 방울모자|pom11:하늘 줄무늬 방울모자|pom12:회색 줄무늬 방울모자|pom13:초록 땡땡이 방울모자|pom14:파란 체크 방울모자|pom15:바다 줄무늬 방울모자|pom16:보라 땡땡이 방울모자'],
     ['head', 'n', 'gat:갓|tteokguk:떡국 한 그릇|okchun:저승캔디|gimbap:김밥 한 조각|cabbage:생배추 탈|sirutteok:시루떡|yakgwaTop:약과 하나|persimmon:단감|persimmonMask:단감 탈|chestnutMask:알밤 탈|acornMask:도토리 탈|jjinppang:찐빵 탈|earmuffs:분홍 귀마개|galbi:갈비찜|fish:생선구이|tangerines:귤 바구니|books:책더미|samgyetang:삼계탕'],
@@ -106,9 +106,7 @@ window.Closet = (() => {
     } catch { o.say('저장하지 못했어요. 다시 눌러주세요'); }
     b.disabled = false;
   }
-  // 마지막에 입은 옷. 이 브라우저에만 남고, 다음에 들어오면 그대로 입고 있다
-  let kept = null;
-  function keep(items) { const s = JSON.stringify(items.filter(k => k in NAME)); if (s === kept) return; kept = s; try { localStorage.setItem(KEEP, s); } catch { /* 저장소가 막힌 곳 */ } }
-  function last() { try { const l = JSON.parse(localStorage.getItem(KEEP)); return Array.isArray(l) ? l.filter(k => k in NAME).slice(0, 8) : null; } catch { return null; } }
-  return { setup, close: () => toggle(false), get isOpen() { return !!box && !box.hidden; }, keep, last, sheet: matchMedia('(max-width: 767px) and (min-height: 501px)') };
+  // 옷은 저장하지 않는다. 새로 들어오면 늘 기본 의상이다. 예전에 저장해 둔 옷은 지운다
+  try { localStorage.removeItem('propz-closet'); } catch { /* 저장소가 막힌 곳 */ }
+  return { setup, close: () => toggle(false), get isOpen() { return !!box && !box.hidden; }, sheet: matchMedia('(max-width: 767px) and (min-height: 501px)') };
 })();

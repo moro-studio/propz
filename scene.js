@@ -673,13 +673,11 @@ window.villageReady = (async () => {
     return g;
   }
 
-  function gearRice() {   // 고봉밥과 숟가락. 위에 계란후라이가 얹힐 수 있다
+  function gearRice() {   // 고봉밥. 위에 계란후라이가 얹힐 수 있다
     const g = G(), h = onHead(g, 1.16), bowl = clay('#FAF9F6', { roughness: 0.2, envMapIntensity: 1 }), rice = [clay('#FFFDF6', { roughness: 0.5 }), clay('#F6F0E2', { roughness: 0.5 })];
     put(h, lathe([[0.001, 0], [0.5, 0], [0.52, 0.12], [0.86, 0.38], [1.1, 0.8], [1.16, 1.02], [1.1, 1.04], [1.02, 0.86]], 44), bowl);
     put(h, ball(1.02, 30), rice[1], 0, 0.88, 0, { s: [1, 0.5, 1] });
     for (let i = 0; i < 120; i++) { const u = Math.sqrt((i + 0.5) / 120), a = i * 2.39996, rr = u * 1.0; put(h, ball(1, 7), rice[i % 2], cos(a) * rr, 0.9 + 0.52 * Math.sqrt(Math.max(0, 1 - u * u * 0.92)) + rnd(i) * 0.04, sin(a) * rr, { s: [0.13, 0.06, 0.065], r: [rnd(i + 1) * 0.8, rnd(i + 2) * 6, rnd(i + 3) * 0.8] }); }
-    const s = new THREE.Group(); s.position.set(0.72, 1.3, 0.1); s.rotation.set(0.15, 0, -0.75); h.add(s);
-    put(s, pill(0.04, 0.45), clay('#C9CED8', { roughness: 0.25, metalness: 0.6, envMapIntensity: 1.3 }), 0, 0.25, 0); put(s, pill(0.085, 0.75), clay('#A9683B', { roughness: 0.6 }), 0, 0.95, 0, { s: [1, 1, 0.7] }); for (const y of [0.75, 1.15]) put(s, ball(0.035, 8), clay('#C9CED8', { metalness: 0.6, roughness: 0.3 }), 0, y, 0.062);
     return g;
   }
   function gearEgg() {
