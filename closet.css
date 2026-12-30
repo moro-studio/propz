@@ -1,0 +1,62 @@
+/* 옷장. 두 마을과 모임방이 같이 쓴다. 색은 마을은 남색 패널, 모임방은 흰 패널 */
+.closet { --bg: rgba(43, 47, 90, 0.92); --text: #FFFFFF; --sub: #C9CEE6; --tile: rgba(255, 255, 255, 0.09); --over: rgba(255, 255, 255, 0.17); --mark: #FFC65C; --ring: #FFC65C; --on: #FFFFFF; --on-text: #2B2F5A;
+  position: fixed; left: 32px; top: 148px; bottom: 96px; z-index: 6; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; width: 376px; max-width: calc(100vw - 32px); max-height: 720px; padding: 14px 16px 0; overflow: hidden; border-radius: 20px; background: var(--bg); color: var(--text); font-size: 15px; line-height: 20px; word-break: keep-all; box-shadow: 0 8px 24px rgba(42, 36, 92, 0.24); }
+.closet[hidden], .closet [hidden] { display: none; }
+.closet:focus { outline: none; }
+.closet button { font-family: inherit; }
+.closet--light { --bg: #FFFFFF; --text: #1F2129; --sub: #6E7180; --tile: #F4F5F8; --over: #E9EAEF; --mark: #1F2129; --ring: #C42B60; --on: #1F2129; --on-text: #FFFFFF; }
+.closet__head { position: relative; display: flex; align-items: center; gap: 2px; }
+.closet__title { margin: 0; font-size: 22px; line-height: 30px; font-weight: 700; }
+.closet__count { margin-left: 8px; color: var(--sub); white-space: nowrap; }
+.closet__icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; }
+.closet__icon:nth-last-child(2) { margin-right: -8px; }
+.closet__icon svg, #closet-open svg, #closet-shot svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 테마 고르기: 제목 옆 단추를 누르면 목록이 펼쳐진다 */
+.closet__theme { display: flex; align-items: center; gap: 8px; height: 40px; min-width: 0; margin: 0 auto 0 8px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--over); color: var(--text); font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.closet__theme i { flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); } .closet__theme[aria-expanded="true"] i { margin-top: 4px; transform: rotate(225deg); }
+.closet__menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1; display: grid; max-height: min(320px, 36dvh); padding: 6px; overflow-y: auto; border-radius: 16px; background: var(--on); box-shadow: 0 8px 24px rgba(42, 36, 92, 0.24); }
+.closet__pick { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--on-text); font-size: 15px; line-height: 20px; text-align: left; cursor: pointer; } .closet__pick small { margin-left: auto; font-size: 14px; }
+.closet__pick[aria-pressed="true"] { font-weight: 700; } .closet__pick[aria-pressed="true"] span::after { content: "✓"; margin-left: 8px; }
+.closet__now { margin: 0; overflow: hidden; color: var(--sub); white-space: nowrap; text-overflow: ellipsis; }
+.closet__now b { margin-right: 4px; color: var(--text); }
+.closet__note { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--on); color: var(--on-text); }
+.closet__tabs { display: flex; flex: none; justify-content: space-between; margin: 0 -6px; }
+.closet__tab { flex: none; min-width: 36px; height: 40px; padding: 0 9px; border: 0; border-radius: 99px; background: none; color: var(--sub); font-size: 15px; line-height: 20px; white-space: nowrap; cursor: pointer; }
+.closet__tab[aria-pressed="true"] { background: var(--on); color: var(--on-text); font-weight: 700; }
+.closet__tab[data-part]:disabled { opacity: 0.4; cursor: default; }
+.closet__tab--soon { border: 2px dashed currentColor; color: var(--sub); cursor: default; }
+.closet__grid { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 8px; min-height: 0; margin: 0 -8px; padding: 4px 8px 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--sub) transparent; touch-action: pan-y; }
+.closet__item { display: flex; flex-direction: column; align-items: center; min-width: 0; height: 134px; padding: 8px 4px 6px; border: 0; border-radius: 14px; background: var(--tile); color: var(--text); cursor: pointer; }
+.closet__img { width: 72px; height: 72px; margin-bottom: 4px; object-fit: contain; }
+.closet__name { font-size: 13px; line-height: 16px; text-align: center; }
+.closet__tag { margin-top: auto; font-size: 12px; line-height: 16px; font-weight: 700; }
+.closet__item[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--mark); }
+.closet__item[aria-pressed="true"] .closet__tag { color: var(--mark); }
+.closet__item.is-away .closet__img { opacity: 0.45; }
+.closet__item.is-away :is(.closet__name, .closet__tag) { color: var(--sub); }
+.closet button:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; }
+@media (hover: hover) { .closet__pick:hover { box-shadow: inset 0 0 0 2px currentColor; } .closet__item:hover { background: var(--over); } .closet__icon:hover, .closet__tab:not([aria-pressed="true"], :disabled):hover { background: var(--over); color: var(--text); } }
+html[lang="en"] .closet__theme { padding: 0 10px; gap: 6px; font-size: 14px; } html[lang="en"] .closet__count { font-size: 14px; }
+html[lang="en"] .closet__tab { min-width: 30px; padding: 0 6px; font-size: 13px; }       /* 영어는 칸 이름이 길다 */
+/* 마을: 동그란 옷장 버튼은 채널 이름 바로 아래. 놀이와 사진 중에는 숨긴다. 마이크 켠 친구 목록은 그 옆으로 비킨다 */
+.hud > #closet-open { position: absolute; left: 32px; top: 88px; }
+.hud:has(#actions[hidden]) > #closet-open, .hud:has(#again[hidden]) > #closet-open { display: none; }
+/* 내 모습 캡처: 오른쪽 위 '테마 변경' 왼쪽. 좁은 폭에서는 나가기 버튼 아래 */
+.hud:has(#actions[hidden]) #closet-shot, .hud:has(#again[hidden]) #closet-shot { display: none; }
+@media (max-width: 767px) { #closet-shot { position: absolute; top: 56px; right: 0; } }
+#closet-open[aria-expanded="true"] { background: #FFFFFF; color: #2B2F5A; } #closet-open[aria-expanded="true"] svg { filter: none; }
+@media (min-width: 768px) { .hud .voices { left: 92px; } }
+@media (max-width: 1023px) { .hud > #closet-open { left: 16px; top: 72px; } .closet { left: 16px; top: 128px; bottom: 84px; } }
+.is-onestore :is(.hud > #closet-open, .closet) { margin-top: var(--store-top, 0px); }
+/* 폰: 아래에서 올라온다. 위쪽 반에 내 캐릭터가 보인다 */
+@media (max-width: 767px) and (min-height: 501px) {
+  .closet { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; height: 50dvh; margin: 0; padding: 8px 16px 0; gap: 6px; border-radius: 20px 20px 0 0; animation: closet-up 200ms ease-out; }
+  .closet__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: max(16px, env(safe-area-inset-bottom)); } .closet__item { height: 124px; padding: 6px 2px 4px; } .closet__img { width: 64px; height: 64px; }
+  .closet__tab { height: 44px; }
+  .is-closet .hud :is(.chat, .actions, .toss, .stick, .talk, #mic) { visibility: hidden; }
+}
+@media (max-width: 359px) { .closet__tab { min-width: 30px; padding: 0 6px; font-size: 14px; } .closet__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 가로로 든 폰: 왼쪽에 위아래로 꽉 차게 */
+@media (max-height: 500px) { .closet { top: 8px; bottom: 8px; left: 72px; width: 340px; } .hud > #closet-open { top: 64px; } .is-closet .hud .stick { visibility: hidden; } }
+@keyframes closet-up { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .closet { animation: none; } }
