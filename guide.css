@@ -1,0 +1,28 @@
+/* 화면 설명 (guide.js). 두 마을과 모임방 공통 */
+#guide-open { font: 700 24px/1 "NanumSquareRound", "Malgun Gothic", sans-serif; }
+.hud:has(#actions[hidden]) #guide-open, .hud:has(#again[hidden]) #guide-open { display: none; }      /* 놀이 중에는 숨는다 */
+@media (max-width: 767px) { .corner #guide-open { position: absolute; top: 112px; right: 0; } }      /* 폰의 마을: 카메라 단추 아래 */
+.guide { position: fixed; inset: 0; z-index: 60; overflow: hidden; outline: none; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; animation: guide-in .18s ease-out; }
+@keyframes guide-in { from { opacity: 0; } }
+.guide__art { position: absolute; inset: 0; display: block; }
+.guide__dim { fill: rgb(30 26 70 / .62); }
+.guide__ring { fill: none; stroke: #FFC65C; stroke-width: 2.5; }
+.guide__line { fill: none; stroke: #FFC65C; stroke-width: 2.5; stroke-linecap: round; }
+.guide__say, .guide__tip { position: absolute; margin: 0; width: max-content; max-width: min(240px, calc(100vw - 16px)); word-break: keep-all; }
+.guide__say { padding: 7px 12px; border-radius: 10px; background: #FFC65C; color: #2B2F5A; font: 700 15px/21px "NanumSquareRound", "Malgun Gothic", sans-serif; box-shadow: 0 2px 8px rgb(20 22 60 / .35); }
+.guide__tip { padding: 9px 18px; border-radius: 99px; background: rgb(255 255 255 / .16); color: #fff; font: 700 15px/21px "NanumSquareRound", "Malgun Gothic", sans-serif; }
+/* 마을(PC): 왼쪽 가운데 단축키 */
+.guide__keys { position: absolute; left: 32px; width: 232px; padding: 16px 18px; border-radius: 16px; background: rgb(43 47 90 / .94); box-shadow: 0 0 0 2.5px #FFC65C, 0 4px 20px rgb(20 22 60 / .5); color: #fff; font: 400 14px/20px "NanumSquareRound", "Malgun Gothic", sans-serif; }
+.guide__keys kbd { font: inherit; color: #FFC65C; font-weight: 700; }
+.guide__caps { display: grid; grid-template-columns: repeat(3, 34px) 1fr; gap: 5px; align-items: center; }
+.guide__caps kbd { display: grid; place-items: center; height: 34px; border-radius: 8px; background: #FFC65C; color: #2B2F5A; font-size: 16px; } .guide__caps kbd:first-child { grid-area: 1 / 2; } .guide__caps kbd:nth-child(2) { grid-area: 2 / 1; } .guide__caps kbd:nth-child(3) { grid-area: 2 / 2; } .guide__caps kbd:nth-child(4) { grid-area: 2 / 3; } .guide__caps span { grid-area: 1 / 4 / span 2; padding-left: 12px; font-size: 16px; font-weight: 700; }
+.guide__keys dl { display: grid; gap: 7px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .2); } .guide__keys dl > div { display: flex; justify-content: space-between; gap: 12px; } .guide__keys :is(dt, dd) { margin: 0; }
+@media (max-width: 1023px) { .guide__keys { left: 16px; } }
+/* 좁은 화면: 번호와 목록 */
+.guide__no, .guide__list li > b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #FFC65C; color: #2B2F5A; font: 700 13px/1 "NanumSquareRound", "Malgun Gothic", sans-serif; }
+.guide__no { position: absolute; box-shadow: 0 0 0 2px #2B2F5A; }
+.guide__card { position: absolute; left: 50%; top: 50%; width: max-content; max-width: calc(100vw - 134px); transform: translate(-50%, -50%); padding: 14px 18px 12px; border-radius: 16px; background: rgb(43 47 90 / .94); color: #fff; font: 400 14px/20px "NanumSquareRound", "Malgun Gothic", sans-serif; word-break: keep-all; box-shadow: 0 4px 20px rgb(20 22 60 / .5); }
+.guide__list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; } .guide__list li { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 9px; } .guide__list .guide__all { display: block; padding-top: 2px; color: #FFC65C; font-weight: 700; }
+.guide__close { margin: 11px 0 0; padding-top: 9px; border-top: 1px solid rgb(255 255 255 / .2); text-align: center; font-size: 13px; opacity: .85; }
+@media (max-height: 500px) { .guide__list { grid-template-columns: auto auto; column-gap: 20px; } }
+@media (prefers-reduced-motion: reduce) { .guide { animation: none; } }

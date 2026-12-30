@@ -20,9 +20,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css?v=28">
-  <link rel="stylesheet" href="travel.css?v=81">
+  <link rel="stylesheet" href="travel.css?v=82">
   <link rel="stylesheet" href="touch.css?v=9">
   <link rel="stylesheet" href="closet.css?v=3">
+  <link rel="stylesheet" href="guide.css?v=3">
   <!-- Three.js 버전 고정 (r170) -->
   <script type="importmap">
   { "imports": {
@@ -31,7 +32,7 @@
   } }
   </script>
   <!-- 영어로 보기 -->
-  <script src="lang.js?v=22"></script>
+  <script src="lang.js?v=26"></script>
   <!-- 원스토어 앱에서 열었을 때만 켜진다 -->
   <script src="onestore.js?v=3"></script>
 </head>
@@ -95,13 +96,14 @@
       <div class="voices" id="voices" role="group" aria-label="마이크를 켠 친구"></div>
 
       <div class="corner">
+        <button class="icon-button" id="guide-open" type="button" aria-label="화면 설명" title="화면 설명" aria-expanded="false">?</button>
         <button class="icon-button" id="set-open" type="button" aria-label="설정" title="설정" aria-expanded="false" aria-controls="set"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18.500 7H20M4 17h1.500M11 17h9"/><circle cx="15.750" cy="7" r="2.500"/><circle cx="8.250" cy="17" r="2.500"/></svg></button>
         <button class="icon-button" id="exit" type="button" aria-label="나가기">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6a1.500 1.500 0 0 0-1.500 1.500v13A1.500 1.500 0 0 0 6 20h8M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/></svg>
         </button>
       </div>
 
-      <!-- 설정: 마을 테마, 소리 크기, 단축키. 여닫는 일은 settings.js -->
+      <!-- 설정: 마을 테마, 소리 크기. 여닫는 일은 settings.js -->
       <section class="set" id="set" aria-label="설정" tabindex="-1" hidden>
         <h2 class="set__title">설정</h2>
         <div class="set__row set__row--theme"><span>마을 테마</span><button class="button button--secondary" id="move" type="button" hidden></button></div>
@@ -110,21 +112,19 @@
           <label class="set__bar"><span>효과음</span><input type="range" min="0" max="100" step="1" value="100" data-mix="sfx"><output>100</output></label>
           <label class="set__bar"><span>음성채팅</span><input type="range" min="0" max="100" step="1" value="100" data-mix="voice"><output>100</output></label>
         </div>
-        <div class="set__keys">
-          <h3>단축키</h3>
-          <dl class="keys__list">
-          <div><dt>이동</dt><dd><kbd>W A S D</kbd></dd></div>
-          <div><dt>달리기</dt><dd><kbd>Shift</kbd> + <kbd>이동</kbd></dd></div>
-          <div><dt>둘러보기</dt><dd><kbd>드래그</kbd> <kbd>Q E</kbd></dd></div>
-          <div><dt>확대</dt><dd><kbd>휠</kbd></dd></div>
-          <div><dt>던지기</dt><dd><kbd>Space</kbd></dd></div>
-          <div><dt>얼음 (얼음땡)</dt><dd><kbd>F</kbd></dd></div>
-          <div><dt>말하기</dt><dd><kbd>Enter</kbd></dd></div>
-          <div><dt>마이크</dt><dd><kbd>M</kbd></dd></div>
-          <div><dt>이모지</dt><dd><kbd>1 ~ 4</kbd></dd></div>
-          </dl>
-        </div>
       </section>
+      <!-- 단축키 목록. 화면에는 안 보이고 ? 설명(guide.js)이 가져다 쓴다. data-play는 놀이에서만 쓰는 키 -->
+      <dl class="keys__list" id="keys" hidden>
+        <div><dt>이동</dt><dd><kbd>W A S D</kbd></dd></div>
+        <div><dt>달리기</dt><dd><kbd>Shift</kbd> + <kbd>이동</kbd></dd></div>
+        <div><dt>둘러보기</dt><dd><kbd>드래그</kbd> <kbd>Q E</kbd></dd></div>
+        <div><dt>확대</dt><dd><kbd>휠</kbd></dd></div>
+        <div><dt>던지기</dt><dd><kbd>Space</kbd></dd></div>
+        <div data-play><dt>얼음 (얼음땡)</dt><dd><kbd>F</kbd></dd></div>
+        <div><dt>말하기</dt><dd><kbd>Enter</kbd></dd></div>
+        <div><dt>마이크</dt><dd><kbd>M</kbd></dd></div>
+        <div><dt>이모지</dt><dd><kbd>1 ~ 4</kbd></dd></div>
+      </dl>
 
       <!-- S04 무궁화꽃 -->
       <div class="banner" id="banner" hidden>
@@ -239,7 +239,7 @@
     <!-- 나가기 확인 -->
     <dialog class="panel confirm" id="confirm" aria-labelledby="confirm-title">
       <h2 class="title" id="confirm-title">나갈까요?</h2>
-      <p class="reveal__text">나가면 선물이 사라져요.</p>
+      <p class="reveal__text">나가면 입었던 옷이 사라져요.</p>
       <div class="pair">
         <button class="button button--primary" id="stay" type="button">더 놀기</button>
         <button class="button button--secondary" id="leave" type="button">나가기</button>
@@ -248,7 +248,8 @@
   </main>
   <script src="scene.js?v=40"></script>
   <script src="touch.js?v=3"></script>
-  <script src="settings.js?v=2"></script>
+  <script src="settings.js?v=3"></script>
+  <script src="guide.js?v=3"></script>
   <script src="net.js?v=30"></script>
   <script src="voice.js?v=2"></script>
   <script src="office.js?v=2"></script>

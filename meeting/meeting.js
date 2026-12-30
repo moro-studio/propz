@@ -592,23 +592,26 @@ window.Closet?.setup({ cls: 'btn btn--icon', items: () => me.items, can: k => Ob
   toggled(on) { document.getElementById('closet').classList.add('closet--light'); if (!on) { kick(); return; } closeMenus(); closeCard(); me.goal = null; if (window.Closet.sheet.matches) { view.follow = false; glide = { x: me.x, z: me.z - 3 + size.h * 0.24 / view.s }; } else view.follow = true; kick(); },
 }, b => document.querySelector('.crowd').after(b));
 let toastT = 0; function toast(s) { const t = $('toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400); }
-const menus = [['setup', 'setup-menu'], ['more', 'more-tray'], ['help', 'help-menu'], ['page-more', 'page-menu']]; function closeMenus(keep) { menus.forEach(([b, m]) => { if (b === keep) return; $(m).hidden = true; $(b).setAttribute('aria-expanded', false); if (b === 'page-more') $('page-now').setAttribute('aria-expanded', false); }); }
-menus.forEach(([b, m]) => $(b).addEventListener('click', () => { const on = $(m).hidden; closeMenus(b === 'help' ? 'more' : ''); $(m).hidden = !on; $(b).setAttribute('aria-expanded', on); }));
+const menus = [['setup', 'setup-menu'], ['page-more', 'page-menu']]; function closeMenus(keep) { menus.forEach(([b, m]) => { if (b === keep) return; $(m).hidden = true; $(b).setAttribute('aria-expanded', false); if (b === 'page-more') $('page-now').setAttribute('aria-expanded', false); }); }
+menus.forEach(([b, m]) => $(b).addEventListener('click', () => { const on = $(m).hidden; closeMenus(); $(m).hidden = !on; $(b).setAttribute('aria-expanded', on); }));
 const near = /\/meeting\/(index\.html)?$/.test(location.pathname), file = location.protocol === 'file:' ? 'index.html' : '', home = near ? '../' : 'https://moro-studio.github.io/propz/';
 const back = SPOT.back;       // 비공개 채널이나 초대 링크로 왔으면 마을에서도 같은 채널로 간다
-/* 나가기: 고르지 않고 이 채널이 있던 마을로 간다. 그래야 다 같이 나가도 같은 마을에서 만난다
+/* 밖에서 놀기: 고르지 않고 이 채널이 있던 마을로 간다. 그래야 다 같이 나가도 같은 마을에서 만난다
    내가 떠나온 마을(travel.js가 남긴다)에서 시작해, 방장이 정한 마을로 모두 맞춘다. 마을에 남은 친구가 마을을 바꾸면 방장이 알아채고 따라 바꾼다 (tellDesk) */
 const VILLAGE = 'propz-village', NAMES = { newyear: '새해 마을', christmas: '크리스마스 마을' }; let village = (() => { try { const v = sessionStorage.getItem(VILLAGE); return Object.hasOwn(NAMES, v) ? v : 'newyear'; } catch { return 'newyear'; } })();
-function setHome(v) { if (!Object.hasOwn(NAMES, v)) return; village = v; try { sessionStorage.setItem(VILLAGE, v); } catch { /* 저장소가 막힌 곳 */ } $('rest').title = `${NAMES[v]}로 나가기`; $('rest').setAttribute('aria-label', $('rest').title); }
+function setHome(v) { if (!Object.hasOwn(NAMES, v)) return; village = v; try { sessionStorage.setItem(VILLAGE, v); } catch { /* 저장소가 막힌 곳 */ } $('outside').title = `${NAMES[v]}에서 놀기`; }
 setHome(village);
 // 모임방이 마을과 같은 주소에 있으면 이 화면에서 바로 옮겨 가고, 마을에 '모임방으로' 단추가 뜬다 (travel.js). 다른 곳에서 열었으면 새 창으로 연다
 // 마을끼리 옮길 때와 같은 짐(travel.js의 village-travel)을 남기면 입장 화면 없이 바로 같은 채널로 들어간다. 그 채널이 다른 마을에 있으면 game.js가 그쪽으로 데려간다
-$('rest').addEventListener('click', () => {
+$('outside').addEventListener('click', () => {
   const to = village, u = new URL(home + (to === 'newyear' ? 'newyear/' : '') + (near ? file : '') + back, location.href); closeMenus();
   if (!near) { if (to === 'christmas') u.hash = 'start=christmas'; window.open(u.href, '_blank', 'noopener'); return; } stopEdit(); store();
   const bag = JSON.stringify({ to, at: Date.now(), room: back ? '' : SPOT.key, name: me.name, items: me.items, look: me.looked, cast: [{ n: me.name }], sound: false, hop: 0 });
   try { sessionStorage.setItem('propz-from-meeting', '1'); sessionStorage.setItem('village-travel', bag); } catch { /* 저장소가 막힌 곳 */ } if (file) u.hash = 'go=' + encodeURIComponent(bag); location.href = u.href;
 });
+// 나가기: 한 번 물어보고 입장 화면으로 간다. 닉네임은 적어 둔 채로 연다 (travel.js의 village-note)
+$('rest').addEventListener('click', () => { $('rest').blur(); closeMenus(); closeCard(); $('leave').showModal(); $('leave').focus(); }); $('leave-no').addEventListener('click', () => $('leave').close());
+$('leave-yes').addEventListener('click', () => { $('leave').close(); stopEdit(); store(); try { sessionStorage.setItem('village-note', JSON.stringify({ name: me.name })); } catch { /* 저장소가 막힌 곳 */ } location.href = home + 'newyear/' + file; });
 $('title').value = data.title ?? ''; $('title').addEventListener('input', e => { data.title = e.target.value; save(); }); $('title').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); });
 document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => { if (b.dataset.themePick !== theme) setTheme(b.dataset.themePick); }));
 $('undo').addEventListener('click', undo); document.querySelectorAll('.dock [data-tool]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tool; if (t === tool && t !== 'move') setTray(room.dataset.tray === 'off'); else setTool(t); b.blur(); }));
@@ -922,28 +925,28 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => docum
 
 /* ---------- 배경음악 ----------
    마을에서 오면 그 마을 곡이 이어진다. 링크로 바로 들어오면 새해 마을 곡이다. 소리 크기는 두 곡이 비슷하게 들리게 맞췄다
-   음악만 끈다. 친구들 목소리는 그대로 들린다. 다른 탭을 보는 동안과 누가 말하는 동안에는 줄인다 */
-const SONGS = { newyear: ['Cozy-Winter-Simple.mp3', 0.3], christmas: ['Its_Snowtime_MP3.mp3', 0.22] }, MUSIC = 'propz-meet-music'; let musicOn = false, firstTouch = true, ctx = null, tune = null, fetching = false, ducked = false;
+   크기는 설정에서 고르고 마을과 같은 값을 쓴다 (settings.js의 Mix). 음악이 꺼져 있어도 친구들 목소리는 들린다. 다른 탭을 보는 동안과 누가 말하는 동안에는 줄인다 */
+const SONGS = { newyear: ['Cozy-Winter-Simple.mp3', 0.3], christmas: ['Its_Snowtime_MP3.mp3', 0.22] }, MUSIC = 'village-sound'; let musicOn = false, firstTouch = true, ctx = null, tune = null, fetching = false, ducked = false;
 const song = (() => { try { return SONGS[sessionStorage.getItem('propz-village')] ?? SONGS.newyear; } catch { return SONGS.newyear; } })();
-try { if ((localStorage.getItem(MUSIC) ?? localStorage.getItem('village-sound')) === 'off') firstTouch = false; } catch { /* 저장소가 막힌 곳 */ }
-async function playTune() {
-  const want = () => musicOn && !document.hidden, loud = () => song[1] * (ducked ? 0.35 : 1), file = '../sounds/' + song[0];
-  if (want() && !tune && !fetching) {
+try { if (localStorage.getItem(MUSIC) === 'off') firstTouch = false; } catch { /* 저장소가 막힌 곳 */ }
+async function playTune(quick) {
+  const want = () => musicOn && !document.hidden, loud = () => song[1] * Mix.gain('bgm') * (ducked ? 0.35 : 1), file = '../sounds/' + song[0];
+  if (want() && Mix.gain('bgm') && !tune && !fetching) {
     fetching = true;
     try {
       const res = await fetch(file); if (!res.ok) throw new Error(res.status); const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = await ctx.decodeAudioData(await res.arrayBuffer()); s.loop = true; g.gain.value = 0; s.connect(g).connect(ctx.destination); s.start();
-      tune = () => g.gain.setTargetAtTime(want() ? loud() : 0, ctx.currentTime, want() && !ducked ? 0.5 : 0.1);
+      tune = q => g.gain.setTargetAtTime(want() ? loud() : 0, ctx.currentTime, q ? 0.05 : want() && !ducked ? 0.5 : 0.1);
     } catch { const s = new Audio(file); s.loop = true; tune = () => { s.volume = loud(); if (want()) s.play().catch(() => {}); else s.pause(); }; }       // 파일을 더블클릭해서 연 경우
     fetching = false;
   }
-  tune?.();
+  tune?.(quick === true);
 }
-function setMusic(on) { firstTouch = false; musicOn = on; const b = $('music'); b.setAttribute('aria-pressed', on); b.title = on ? '음악 끄기' : '음악 켜기'; b.setAttribute('aria-label', b.title); if (on) { ctx ||= new AudioContext(); ctx.resume(); } playTune(); }
+function setMusic(on) { firstTouch = false; musicOn = on; if (on) { Mix.wake(); ctx ||= new AudioContext(); ctx.resume(); } playTune(); Mix.show(); }
+Mix.link({ on: () => musicOn, mic: () => true, set(on) { setMusic(on); try { localStorage.setItem(MUSIC, on ? 'on' : 'off'); } catch { /* 저장소가 막힌 곳 */ } }, changed(k) { if (k === 'bgm') playTune(true); else if (voice) voice.volume = Mix.gain('voice'); }, try() {} }); if (voice) voice.volume = Mix.gain('voice');
 function duckTune(on) { if (on !== ducked) { ducked = on; tune?.(); } }
-$('music').addEventListener('click', () => { setMusic(!musicOn); try { localStorage.setItem(MUSIC, musicOn ? 'on' : 'off'); } catch { /* 저장소가 막힌 곳 */ } $('music').blur(); });
 document.addEventListener('visibilitychange', playTune);
 // 브라우저는 처음 누르기 전까지 소리를 막는다. 그래서 첫 클릭이나 첫 키에 켠다
-for (const t of ['pointerup', 'keydown']) addEventListener(t, e => { if (e.target.closest?.('#music')) return; if (firstTouch) setMusic(true); else if (musicOn && ctx?.state === 'suspended') { ctx.resume(); playTune(); } }, true);
+for (const t of ['pointerup', 'keydown']) addEventListener(t, e => { if (firstTouch) setMusic(true); else if (musicOn && ctx?.state === 'suspended') { ctx.resume(); playTune(); } }, true);
 
 /* 들어가기 */
 let why = ''; async function connect() {
@@ -988,5 +991,10 @@ function drawTags(now) { for (const a of people) { const l = a.k.lie, f = cos(a.
 for (const t of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'keyup', 'click', 'input']) addEventListener(t, kick, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { drawn = 0; kick(); } });
 setTheme(theme, true); addEventListener('resize', resize); resize(); drawItems(); drawPages(); drawColors(); loading.hidden = true; kick(); setTimeout(tidyShelf, 3000); start();
+// 화면 설명(../guide.js)이 물어보는 자리: 맨 왼쪽 소파와 보드판. 화면 밖이면 없는 것으로 친다
+window.GuideSpots = {
+  seat() { const l = look().seats?.slice(0, 3); if (!l?.length) return null; const p = l.map(q => toScreen(q.x, q.z, q.y)), k = view.s * 1.5, x = min(...p.map(v => v[0])) - k, w = max(...p.map(v => v[0])) + k - x, y = p[0][1] - k, h = k * 2.2; return x < 8 || y < 60 || x + w > size.w - 8 || y + h > size.h - 80 ? null : { x, y, w, h }; },
+  board() { const r = $('board').getBoundingClientRect(), x = max(0, r.x), y = max(0, r.y), w = min(size.w, r.right) - x, h = min(size.h, r.bottom) - y; return w > 200 && h > 120 ? { x, y, w, h } : null; },
+};
 if (new URLSearchParams(location.search).has('test')) window.__room = { games, people, me, view, data, REST, toScreen, toBoard, setTool, openCard, WEAR, pick, world, kick, setTheme, renderer, THEMES, flush, undo, add, remove, edit, stopEdit, goPage, addPhotos, photos, sitOn, INK, NOTE, get state() { return state; } };
 })().catch(e => { console.error(e); const t = document.getElementById('loading'); if (!t.hidden && !t.textContent.includes('3D')) t.textContent = '모임방을 열지 못했어요. 인터넷을 확인하고 새로고침해 주세요.'; });

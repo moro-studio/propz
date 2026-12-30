@@ -1,4 +1,4 @@
-/* 설정 창 여닫기 (두 마을 공통). 안의 버튼이 하는 일은 game.js가 맡는다: 테마 변경(#move), 소리 내기
+/* 설정 창 여닫기 (두 마을과 모임방 공통). 안의 버튼이 하는 일은 game.js와 meeting.js가 맡는다. data-shut이 붙은 버튼을 누르면 창도 닫힌다
    바깥을 누르거나 Esc를 누르면 닫히고, 놀이가 시작되거나 마을을 나가면 저절로 닫힌다 */
 
 /* 소리 크기 셋: bgm 배경음악, sfx 효과음, voice 음성채팅. 0~1로 이 브라우저에 남는다
@@ -28,7 +28,7 @@ window.Mix = (() => {
   open.addEventListener('click', () => { open.blur(); show(box.hidden); });
   document.addEventListener('pointerdown', e => { if (!box.hidden && !e.target.closest?.('#set, #set-open')) show(false); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { e.stopPropagation(); show(false); } }, true);
-  $('move').addEventListener('click', () => show(false));
+  box.addEventListener('click', e => { if (e.target.closest('#move, [data-shut]')) show(false); });
   for (const t of ['pointerdown', 'wheel', 'touchmove']) box.addEventListener(t, e => e.stopPropagation(), { passive: true });
-  const shut = new MutationObserver(() => show(false)); shut.observe($('actions'), { attributes: true, attributeFilter: ['hidden'] }); shut.observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
+  const shut = new MutationObserver(() => show(false)); if ($('actions')) shut.observe($('actions'), { attributes: true, attributeFilter: ['hidden'] }); shut.observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
 })();

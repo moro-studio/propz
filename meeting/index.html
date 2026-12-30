@@ -15,7 +15,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="../closet.css?v=3">
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="../guide.css?v=3">
+  <link rel="stylesheet" href="style.css?v=41">
   <script type="importmap">
   { "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -56,14 +57,15 @@
         </div>
         <button class="pages__btn" id="page-add" type="button" aria-label="새 페이지" title="새 페이지"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
+      <button class="btn btn--go" id="outside" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>밖에서 놀기</button>
       <div class="crowd-row"><p class="crowd"><b id="people-room"></b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/></svg><span id="people" role="status">연결 중…</span></p><div class="voices" id="voices" role="group" aria-label="마이크를 켠 친구"></div></div>
     </div>
     <nav class="top__right" aria-label="모임방 메뉴">
+      <button class="btn btn--icon" id="guide-open" type="button" aria-label="화면 설명" title="화면 설명" aria-expanded="false">?</button>
       <button class="btn" id="capture" type="button">캡처</button>
-      <button class="btn btn--icon" id="rest" type="button" aria-label="나가기" title="나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6a1.500 1.500 0 0 0-1.500 1.500v13A1.500 1.500 0 0 0 6 20h8M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/></svg></button>
       <!-- 배경이 거실 하나뿐이라 숨겨 둔다. 배경을 더하면 hidden을 지운다 -->
       <div class="menu" hidden>
-        <button class="btn btn--icon" id="setup" type="button" aria-label="설정" title="설정" aria-expanded="false" aria-controls="setup-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18.500 7H20M4 17h1.500M11 17h9"/><circle cx="15.750" cy="7" r="2.500"/><circle cx="8.250" cy="17" r="2.500"/></svg></button>
+        <button class="btn btn--icon" id="setup" type="button" aria-label="모임방 배경" title="모임방 배경" aria-expanded="false" aria-controls="setup-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18.500 7H20M4 17h1.500M11 17h9"/><circle cx="15.750" cy="7" r="2.500"/><circle cx="8.250" cy="17" r="2.500"/></svg></button>
         <div class="menu__list menu__list--setup" id="setup-menu" hidden>
           <p class="menu__head" id="theme-head">모임방 배경</p>
           <div class="themes" role="group" aria-labelledby="theme-head">
@@ -72,37 +74,43 @@
           <p>배경을 바꿔도 보드에 쓴 내용은 그대로예요.</p>
         </div>
       </div>
-      <!-- 가끔 쓰는 단추는 접어 둔다. 왼쪽부터 음악, 공유, 도움말 -->
-      <div class="menu">
-        <button class="btn btn--icon" id="more" type="button" aria-label="더보기" title="더보기" aria-expanded="false" aria-controls="more-tray"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></button>
-        <div class="tray" id="more-tray" role="group" aria-label="더보기" hidden>
-          <button class="btn btn--icon" id="music" type="button" aria-pressed="false" aria-label="음악 켜기" title="음악 켜기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="when-off" d="M4 4l16 16"/></svg></button>
-          <button class="btn btn--icon" id="share" type="button" aria-label="모임방 링크 공유" title="모임방 링크 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.500" cy="5.500" r="2.750"/><circle cx="6.500" cy="12" r="2.750"/><circle cx="17.500" cy="18.500" r="2.750"/><path d="m8.900 10.600 6.200-3.700M8.900 13.400l6.200 3.700"/></svg></button>
-          <button class="btn btn--icon" id="help" type="button" aria-label="도움말" aria-expanded="false" aria-controls="help-menu">?</button>
-          <div class="menu__list menu__list--help" id="help-menu" hidden>
-            <dl>
-              <div><dt>걷기</dt><dd>바닥 클릭, 방향키</dd></div>
-              <div><dt>앉기</dt><dd>거실 소파, 방석 클릭</dd></div>
-              <div><dt>화면 이동</dt><dd>빈 곳 끌기</dd></div>
-              <div><dt>확대</dt><dd>휠, 두 손가락</dd></div>
-              <div><dt>글 고치기</dt><dd>두 번 클릭</dd></div>
-              <div><dt>색, 굵기 바꾸기</dt><dd>글이나 그림 클릭</dd></div>
-              <div><dt>글, 이미지 크기</dt><dd>모서리 끌기</dd></div>
-              <div><dt>이미지 올리기</dt><dd>끌어다 놓기, Ctrl+V</dd></div>
-              <div><dt>게임</dt><dd>오른쪽 아래 게임기</dd></div>
-              <div><dt>말하기</dt><dd>Enter</dd></div>
-              <div><dt>이모지</dt><dd>1 ~ 4</dd></div>
-              <div><dt>마이크</dt><dd>M</dd></div>
-              <div><dt>기록 보기</dt><dd>캐릭터 클릭</dd></div>
-            </dl>
-            <p class="menu__head">안 기다리고 미리 보기</p>
-            <div class="menu__row"><button class="btn btn--small" type="button" data-try="sit">3분: 앉기</button><button class="btn btn--small" type="button" data-try="blanket">10분: 이불 덮고 눕기</button></div>
-            <button class="link" id="reset" type="button">모든 페이지 지우기</button>
-          </div>
-        </div>
-      </div>
+      <button class="btn btn--icon" id="set-open" type="button" aria-label="설정" title="설정" aria-expanded="false" aria-controls="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18.500 7H20M4 17h1.500M11 17h9"/><circle cx="15.750" cy="7" r="2.500"/><circle cx="8.250" cy="17" r="2.500"/></svg></button>
+      <button class="btn btn--icon" id="rest" type="button" aria-label="나가기" title="나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6a1.500 1.500 0 0 0-1.500 1.500v13A1.500 1.500 0 0 0 6 20h8M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/></svg></button>
     </nav>
   </header>
+
+  <!-- 설정: 마을의 설정 창과 같은 구성 (초대, 소리 크기, 조작 방법). 여닫기와 소리 막대는 ../settings.js -->
+  <section class="set" id="set" aria-label="설정" tabindex="-1" hidden>
+    <h2 class="set__title">설정</h2>
+    <div class="set__row"><span>친구 초대</span><button class="set__btn" id="share" type="button" data-shut>링크 복사</button></div>
+    <div class="set__mix" role="group" aria-label="소리 크기">
+      <label class="set__bar"><span>배경음악</span><input type="range" min="0" max="100" step="1" value="100" data-mix="bgm"><output>100</output></label>
+      <label class="set__bar"><span>음성채팅</span><input type="range" min="0" max="100" step="1" value="100" data-mix="voice"><output>100</output></label>
+    </div>
+    <div class="set__keys">
+      <h3>조작 방법</h3>
+      <dl class="keys__list">
+        <div><dt>걷기</dt><dd>바닥 클릭, 방향키</dd></div>
+        <div><dt>앉기</dt><dd>거실 소파, 방석 클릭</dd></div>
+        <div><dt>화면 이동</dt><dd>빈 곳 끌기</dd></div>
+        <div><dt>확대</dt><dd>휠, 두 손가락</dd></div>
+        <div><dt>글 고치기</dt><dd>두 번 클릭</dd></div>
+        <div><dt>색, 굵기 바꾸기</dt><dd>글이나 그림 클릭</dd></div>
+        <div><dt>글, 이미지 크기</dt><dd>모서리 끌기</dd></div>
+        <div><dt>이미지 올리기</dt><dd>끌어다 놓기, Ctrl+V</dd></div>
+        <div><dt>게임</dt><dd>오른쪽 아래 게임기</dd></div>
+        <div><dt>말하기</dt><dd>Enter</dd></div>
+        <div><dt>이모지</dt><dd>1 ~ 4</dd></div>
+        <div><dt>마이크</dt><dd>M</dd></div>
+        <div><dt>기록 보기</dt><dd>캐릭터 클릭</dd></div>
+      </dl>
+    </div>
+    <div class="set__keys">
+      <h3>안 기다리고 미리 보기</h3>
+      <div class="set__try"><button class="set__btn" type="button" data-shut data-try="sit">3분: 앉기</button><button class="set__btn" type="button" data-shut data-try="blanket">10분: 이불 덮고 눕기</button></div>
+      <button class="link" id="reset" type="button">모든 페이지 지우기</button>
+    </div>
+  </section>
 
   <!-- 테트리스: 점수판과 폰 조작. 게임판은 games.js가 보드 안에 그린다 -->
   <section class="tet" id="tet" aria-label="테트리스" hidden>
@@ -170,15 +178,23 @@
     </form>
     <div class="emoji" id="emoji" role="group" aria-label="이모지" hidden><button type="button" aria-label="하트 (1)">❤️</button><button type="button" aria-label="웃음 (2)">😂</button><button type="button" aria-label="놀람 (3)">😱</button><button type="button" aria-label="박수 (4)">👏</button></div>
   </section>
+  <!-- 나가기 확인. 마을의 나가기 창과 같은 모양 -->
+  <dialog class="leave" id="leave" aria-labelledby="leave-title" tabindex="-1">
+    <h2 id="leave-title">나갈까요?</h2>
+    <p>나가면 입었던 옷이 사라져요.</p>
+    <div class="leave__row"><button class="leave__stay" id="leave-no" type="button">더 놀기</button><button id="leave-yes" type="button">나가기</button></div>
+  </dialog>
   <dialog class="hello" id="hello" aria-labelledby="hello-title">
     <form method="dialog"><h2 id="hello-title">모임방에서 쓸 이름</h2><input id="hello-name" maxlength="8" autocomplete="nickname" placeholder="닉네임 (8글자까지)" aria-labelledby="hello-title"><button class="btn btn--main" type="submit">들어가기</button></form>
   </dialog>
 
   <script src="../net.js?v=30"></script>
-  <script src="../voice.js?v=1"></script>
+  <script src="../voice.js?v=2"></script>
   <script src="cast.js?v=11"></script>
   <script src="games.js?v=6"></script>
   <script src="../closet.js?v=6"></script>
-  <script src="meeting.js?v=54"></script>
+  <script src="../settings.js?v=3"></script>
+  <script src="meeting.js?v=58"></script>
+  <script src="../guide.js?v=3"></script>
 </body>
 </html>
