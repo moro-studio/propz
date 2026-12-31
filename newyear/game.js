@@ -68,7 +68,7 @@
     time: 60,
     run: 4.4, chase: 5.3,       // 도망 빠르기, 술래 빠르기
     touch: 1.25, help: 1.95,    // 잡히는 거리, 땡 해주는 거리
-    melt: 10, wait: 1,          // 얼음은 10초 뒤 저절로 녹는다. 얼고 1초 뒤부터 땡 할 수 있다
+    wait: 1,                    // 얼음은 저절로 안 녹는다. 얼고 1초 뒤부터 친구가 땡 할 수 있다
     again: 3,                   // 풀린 뒤 다시 얼음 하기까지
     blind: 2, calm: 2.5,        // 새 술래가 못 움직이는 시간, 방금 술래였던 사람이 안 잡히는 시간
     dizzy: 1,                   // 오너먼트에 맞으면 어지러운 시간
@@ -1147,9 +1147,9 @@
   function goIce(a) {
     if (state !== 'play' || mode !== 'tag' || phase !== 'fight' || a.team !== 3 || a.ice || a.dizzyT > 0) return;
     if (a.iceCool > 0) { tell(a, `아직 못 얼어요. ${Math.ceil(a.iceCool)}초 뒤에 다시!`); return; }
-    a.iceT = TAG.melt; setIce(a, true); showBoard();
+    a.iceT = TAG.wait; setIce(a, true); showBoard();
   }
-  function thaw(a, by) { a.iceCool = TAG.again; a.calmT = 0.8; setIce(a, false); showBoard(); if (by) { by.helpN++; tell(by, `땡! ${a.name} 구출`); tell(a, `${by.name} 님이 땡 해줬어요!`); } else tell(a, '얼음이 녹았어요. 도망쳐요!'); }
+  function thaw(a, by) { a.iceCool = TAG.again; a.calmT = 0.8; setIce(a, false); showBoard(); by.helpN++; tell(by, `땡! ${a.name} 구출`); tell(a, `${by.name} 님이 땡 해줬어요!`); }
   function catchTag(it, a) { a.caughtN++; setRole(a, 1); setRole(it, 3); tell(it, `${a.name}, 잡았다! 이제 도망쳐요`); if (a.bot) speak(a, ['으악 잡혔다', '내가 술래라니', '각오해!'][random() * 3 | 0]); }
   function showTag() {
     const on = mode === 'tag' && state === 'play'; $('score').hidden = $('hearts').hidden = true; $('role').hidden = !on; $('ice').hidden = !on || me?.team !== 3 || me.ice;
@@ -1181,8 +1181,8 @@
     if (phase === 'intro') { if (phaseT >= phaseLen) setPhase('fight', TAG.time); return; }
     if (!taggers().length && runners().length) { const a = runners().sort(() => random() - 0.5)[0]; if (a.ice) setIce(a, false); setRole(a, 1); tell(a, '술래가 나가서 이제 내가 술래예요'); }          // 술래가 나가거나 구경으로 빠졌다
     for (const it of taggers()) { if (it.blindT > 0 || it.dizzyT > 0) continue; const a = runners().find(o => !o.ice && o.calmT <= 0 && far(o, it) < TAG.touch); if (a) catchTag(it, a); }
-    for (const a of runners()) if (a.ice) { a.iceT -= dt; const by = a.iceT < TAG.melt - TAG.wait ? runners().find(o => o !== a && !o.ice && o.dizzyT <= 0 && far(o, a) < TAG.help) : null; if (by) thaw(a, by); else if (a.iceT <= 0) thaw(a); }
-    const r = runners(), all = r.length > 1 && r.every(a => a.ice);
+    for (const a of runners()) if (a.ice) { a.iceT -= dt; const by = a.iceT < 0 ? runners().find(o => o !== a && !o.ice && o.dizzyT <= 0 && far(o, a) < TAG.help) : null; if (by) thaw(a, by); }
+    const r = runners(), all = r.length > 0 && r.every(a => a.ice);
     if (all || gameLeft === 0 || players().every(a => a.bot) || !r.length) {
       // 모두 얼리면 술래가 1등, 아니면 끝까지 술래가 아닌 사람 중 가장 적게 잡히고 가장 많이 구한 사람
       const best = all ? taggers()[0] : [...r].sort((p, q) => p.caughtN - q.caughtN || q.helpN - p.helpN || random() - 0.5)[0], late = all || players().every(a => a.bot) ? [] : taggers();
@@ -1190,7 +1190,7 @@
     }
   }
   function viewTagOver() {
-    const r = runners(), all = r.length > 1 && r.every(a => a.ice), best = byId(winner - 1), last = taggers().map(a => a.name).join(', ');
+    const r = runners(), all = r.length > 0 && r.every(a => a.ice), best = byId(winner - 1), last = taggers().map(a => a.name).join(', ');
     state = 'over'; keys.clear(); $('bench').hidden = true; $('sit').close(); clearShots(); showBoard(); V.setHour(2); document.body.dataset.hour = 2; $('timer-item').hidden = true;
     $('banner').hidden = false; $('banner').classList.remove('is-stop'); $('chip').hidden = $('chant').hidden = true; $('order-icon').toggleAttribute('hidden', true);
     $('order').textContent = all ? '모두 얼음! 술래 승리' : best ? `1등 ${best.name}!` : '시간 끝!'; guide(all ? `${last}, 전부 얼렸어요!` : last ? `마지막 술래는 ${last}! 벌칙 선물을 받아요` : '단체사진을 찍어요');
@@ -1761,6 +1761,7 @@
   const lens = () => { const [far, high] = wide ? PHOTO.wide.target : mode === 'sled' || mode === 'home' ? PHOTO.sled.target : PHOTO.target; return [sin(PHOTO.angle) * far, high, cos(PHOTO.angle) * far]; };
   $('save').addEventListener('click', () => album?.canvas.toBlob(b => {
     if (!b) { toast('저장하지 못했어요. 다시 눌러주세요'); return; }
+    if (window.InApp) { window.InApp.save(b, album.name).then(r => { if (r.say) toast(r.say); }); return; }       // 카톡 같은 앱 안
     const a = document.createElement('a'), url = URL.createObjectURL(b); a.href = url; a.download = album.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); toast('사진을 저장했어요');
   }, 'image/png'));
   function closePhoto() { viewing = false; $('result').hidden = true; $('hud').classList.remove('is-result'); }

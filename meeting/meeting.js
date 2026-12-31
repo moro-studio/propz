@@ -687,7 +687,7 @@ let bare = false;                                       // 캡처에서 캐릭�
 const blobOf = cv => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('그림을 만들지 못함')), 'image/png'));
 const plain = t => t.replace(/[^\p{L}\p{N} ._-]/gu, '').trim(), fileOf = p => `${plain(data.title || '') || '프롭즈 회의'} ${plain(p.name) || '페이지'}.png`;
 // 클로드 안에서 열면 저장 창을 클로드가 띄우고, 우리 주소에서 열면 바로 내려받는다
-async function saveFile(blob, filename) { if (window.claude?.use) { const d = await window.claude.use('downloads'); if (!d) throw new Error('저장을 쓸 수 없는 곳'); await d.save({ filename, data: blob }); return; } const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 20000); }
+async function saveFile(blob, filename) { if (window.InApp) { const r = await window.InApp.save(blob, filename); if (!r.ok) throw new Error(r.say || 'cancel'); return; } if (window.claude?.use) { const d = await window.claude.use('downloads'); if (!d) throw new Error('저장을 쓸 수 없는 곳'); await d.save({ filename, data: blob }); return; } const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 20000); }
 const ready = p => Promise.all(p.items.filter(o => o.type === 'photo').map(o => getPhoto(o.src)));
 let shot = null; async function takeShot() {
   try { await ready(data.page); shot = { blob: await blobOf(snapPage()), page: data.page }; } catch { toast('캡처하지 못했어요. 한 번 더 눌러주세요'); return false; }

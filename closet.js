@@ -101,6 +101,7 @@ window.Closet = (() => {
       c.width = 1080; c.height = 1200; g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 1080, 1200); const s = g.createLinearGradient(0, 40, 0, 1040); s.addColorStop(0, '#B9C3EC'); s.addColorStop(1, '#E9E2F0'); g.fillStyle = s; g.fillRect(40, 40, 1000, 1000); g.imageSmoothingQuality = 'high'; g.drawImage(shot, 40, 40, 1000, 1000);
       g.fillStyle = '#2B2F5A'; g.textBaseline = 'middle'; g.font = `700 46px ${font}`; g.fillText('프롭즈', 48, 1120); g.font = `400 36px ${font}`; g.textAlign = 'right'; g.fillText(day.join('.'), 1032, 1120);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/png')); if (!blob) throw 0; const name = `프롭즈 내 모습 ${day.join('-')}.png`;
+      if (window.InApp) { const r = await window.InApp.save(blob, name); if (r.say) o.say(r.say); b.disabled = false; return; }       // 카톡 같은 앱 안
       const a = el('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
       o.say('사진을 저장했어요');
     } catch { o.say('저장하지 못했어요. 다시 눌러주세요'); }
